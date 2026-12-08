@@ -12,6 +12,7 @@ const PropertiesPage = lazy(() => import('./pages/PropertiesPage').then((module)
 const PropertyDetailPage = lazy(() => import('./pages/PropertyDetailPage').then((module) => ({ default: module.PropertyDetailPage })));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage').then((module) => ({ default: module.ResetPasswordPage })));
 const ServicesPage = lazy(() => import('./pages/ServicesPage').then((module) => ({ default: module.ServicesPage })));
+const SubscriptionsPage = lazy(() => import('./pages/SubscriptionsPage').then((module) => ({ default: module.SubscriptionsPage })));
 const StaffPage = lazy(() => import('./pages/StaffPage').then((module) => ({ default: module.StaffPage })));
 const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage').then((module) => ({ default: module.VerifyEmailPage })));
 
@@ -43,6 +44,8 @@ const AppRouterView: React.FC = () => {
     pageContent = <AboutPage />;
   } else if (normalizedPath === '/services') {
     pageContent = <ServicesPage />;
+  } else if (normalizedPath === '/subscriptions') {
+    pageContent = <SubscriptionsPage />;
   } else if (normalizedPath === '/contact') {
     pageContent = <ContactPage />;
   } else if (normalizedPath === '/faq') {

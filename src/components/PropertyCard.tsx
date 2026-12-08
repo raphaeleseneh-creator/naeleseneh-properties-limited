@@ -4,6 +4,7 @@ import { useAppState } from '../context/AppStateContext';
 import type { PropertyListing } from '../types/realEstate';
 import { formatCategoryLabel, formatTransactionLabel } from '../utils/propertyFilters';
 import { SmartImage } from './SmartImage';
+import { WhatsAppEnquiryLink } from './WhatsAppEnquiryLink';
 
 interface PropertyCardProps {
   listing: PropertyListing;
@@ -122,6 +123,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </a>
           </div>
+          <WhatsAppEnquiryLink listing={listing} className="w-full" />
         </div>
       </article>
     );
@@ -207,6 +209,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
           </a>
         </div>
+        <WhatsAppEnquiryLink listing={listing} className="w-full" />
       </div>
     </article>
   );

@@ -58,7 +58,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ variant = 'standard' }) 
           {variant === 'standard' && (
             <nav
               aria-label="Primary navigation"
-              className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-700"
+              className="hidden lg:flex items-center gap-4 xl:gap-6 text-sm font-medium text-slate-700"
             >
               {PRIMARY_NAV_ITEMS.map((item) => {
                 const active = isNavItemActive(item.href);

@@ -28,7 +28,7 @@ vi.mock('@convex-dev/auth/react', () => ({ useAuthActions: () => ({ signOut: sta
 vi.mock('../src/components/AuthScreen', () => ({ AuthScreen: () => <div>Sign-in form</div> }));
 vi.mock('../src/components/BrandLogo', () => ({ BrandLogo: () => <div>Company logo</div> }));
 vi.mock('../src/context/AppStateContext', () => ({
-  useAppState: () => ({ pathname: '/account', navigate: state.navigate, siteConfig: { contact: { phoneNumbers: [] } } }),
+  useAppState: () => ({ pathname: '/account', navigate: state.navigate, siteConfig: { company: { legalName: 'Naeleseneh Properties' }, contact: { phoneNumbers: [] } } }),
 }));
 
 let container: HTMLDivElement;

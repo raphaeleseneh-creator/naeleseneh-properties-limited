@@ -110,6 +110,11 @@ export const SiteFooter: React.FC = () => {
                 </a>
               </li>
               <li>
+                <a href="/subscriptions" onClick={(e) => handleNav(e, '/subscriptions')} className="hover:text-white transition-colors">
+                  Realtor Subscriptions
+                </a>
+              </li>
+              <li>
                 <a
                   href="/news"
                   onClick={(e) => handleNav(e, '/news')}

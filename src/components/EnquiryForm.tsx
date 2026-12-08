@@ -6,6 +6,8 @@ import { useAppState } from '../context/AppStateContext';
 import { readableError } from '../lib/errors';
 import { trackAnalyticsEvent } from '../lib/analytics';
 import { validateContactForm, type ValidationErrors } from '../utils/propertyFilters';
+import { WhatsAppEnquiryLink } from './WhatsAppEnquiryLink';
+import type { PropertyListing } from '../types/realEstate';
 
 export type EnquiryFormMode = 'General Enquiry' | 'Property Enquiry' | 'Inspection Request';
 
@@ -13,6 +15,7 @@ interface EnquiryFormProps {
   mode: EnquiryFormMode;
   propertyRef?: string;
   propertyTitle?: string;
+  listing?: PropertyListing;
   sourcePage?: string;
   onModeChange?: (mode: EnquiryFormMode) => void;
 }
@@ -21,6 +24,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
   mode,
   propertyRef = '',
   propertyTitle = '',
+  listing,
   sourcePage = 'contact',
   onModeChange,
 }) => {
@@ -114,10 +118,19 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
         </div>
       )}
 
+      <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4">
+        <h3 className="font-bold text-slate-900">Prefer a quick WhatsApp chat?</h3>
+        <p className="mt-1 mb-3 text-sm text-slate-600">{listing ? 'The property link and details are included automatically. No form required.' : 'Chat directly with our office. No form required.'} Review the message in WhatsApp, then tap Send.</p>
+        <WhatsAppEnquiryLink listing={listing} intent={mode === 'Inspection Request' ? 'inspection' : listing || propertyRef ? 'property' : 'general'}
+          details={{ name, email, phone, message, preferredWindow, propertyRef, propertyTitle }} sourcePage={sourcePage} className="w-full">
+          {mode === 'Inspection Request' ? 'Request inspection on WhatsApp' : 'Enquire on WhatsApp'}
+        </WhatsAppEnquiryLink>
+      </div>
+
       <div className="mb-5 flex items-start gap-2.5 rounded-xl bg-[#EFF6FF] border border-blue-200/70 p-3.5 text-xs sm:text-sm text-slate-700">
         <Mail className="w-4 h-4 text-[#1E40AF] shrink-0 mt-0.5" aria-hidden="true" />
         <div>
-          <p className="font-semibold text-slate-900">Sent straight to our office</p>
+          <p className="font-semibold text-slate-900">Or send an enquiry through the website</p>
           <p className="mt-0.5 text-slate-600">
             Our team receives your message immediately and will contact you by phone or email.
             {siteConfig.contact.emailDisplay && ` You can also write to ${siteConfig.contact.emailDisplay}.`}

@@ -4,6 +4,7 @@ import { useConvexAuth, useMutation, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { AuthScreen } from '../components/AuthScreen';
 import { BrandLogo } from '../components/BrandLogo';
+import { WhatsAppEnquiryLink } from '../components/WhatsAppEnquiryLink';
 import { PortalLoading } from '../components/PortalLoading';
 import { useAppState } from '../context/AppStateContext';
 import { readableError } from '../lib/errors';
@@ -33,9 +34,15 @@ function AccountScreen({ me, notice }: { me: Me; notice: string | null }) {
               : 'You can browse every property and send enquiries. Realtors who want to list properties should ask our office to allow this email'}
             {office && <> on <a href={office.href} className="font-bold text-[#1E40AF]">{office.display}</a></>}.
           </p>
+          <div className="mt-6">
+            <WhatsAppEnquiryLink intent="listing" details={{ name: me.name, email: me.email, phone: me.phone, agencyName: me.agencyName }}>
+              Request listing access on WhatsApp
+            </WhatsAppEnquiryLink>
+          </div>
           <div className="mt-8"><ProfileForm me={me} compact /></div>
           {me.hasPassword && <ChangePasswordForm />}
           <div className="mt-8 flex flex-wrap gap-3">
+            <a href="/subscriptions" className="px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-bold">View listing subscriptions</a>
             <a href="/properties" className="px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-bold">Browse properties</a>
             {me.canBootstrap && (
               <button onClick={() => bootstrap({}).catch((error) => setMessage(readableError(error)))} className="px-4 py-2.5 rounded-lg bg-[#0B1F3A] text-white text-sm font-bold">

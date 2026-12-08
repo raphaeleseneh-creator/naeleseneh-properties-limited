@@ -1,8 +1,11 @@
 import React, { useEffect, useMemo } from 'react';
 import { ArrowUpRight, Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { EnquiryForm } from '../components/EnquiryForm';
+import { WhatsAppEnquiryLink } from '../components/WhatsAppEnquiryLink';
 import { useAppState } from '../context/AppStateContext';
-import { trackAnalyticsEvent } from '../lib/analytics';
+import { useQuery } from 'convex/react';
+import { api } from '../../convex/_generated/api';
+import { toPropertyListing } from '../lib/convexListings';
 
 export const ContactPage: React.FC = () => {
   const { siteConfig, search, setPageMeta } = useAppState();
@@ -11,6 +14,12 @@ export const ContactPage: React.FC = () => {
     const params = new URLSearchParams(search);
     return params.get('ref') ?? '';
   }, [search]);
+
+  const approvedListings = useQuery(api.listings.listApproved, initialRef ? {} : 'skip');
+  const selectedProperty = useMemo(() => {
+    const row = approvedListings?.find((property) => property.referenceCode === initialRef || property.slug === initialRef || property._id === initialRef);
+    return row ? toPropertyListing(row) : undefined;
+  }, [approvedListings, initialRef]);
 
   useEffect(() => {
     setPageMeta({
@@ -21,9 +30,6 @@ export const ContactPage: React.FC = () => {
   }, [setPageMeta]);
 
   const { contact } = siteConfig;
-  const whatsappMessage = encodeURIComponent(
-    'Hello Naeleseneh Properties Limited, I would like to make a property enquiry.'
-  );
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
@@ -39,12 +45,28 @@ export const ContactPage: React.FC = () => {
         </p>
       </div>
 
+      <section aria-label="Quick WhatsApp enquiries" className="mb-8 grid gap-4 sm:grid-cols-2">
+        <div className="rounded-2xl border border-green-200 bg-green-50 p-5 sm:p-6">
+          <h2 className="text-lg font-bold text-slate-900">Buying, renting or arranging a viewing?</h2>
+          <p className="mt-2 mb-4 text-sm text-slate-600">Talk to our office directly on WhatsApp.</p>
+          <WhatsAppEnquiryLink listing={selectedProperty} details={{ propertyRef: initialRef }} className="w-full" />
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
+          <h2 className="text-lg font-bold text-slate-900">Want to list your properties?</h2>
+          <p className="mt-2 mb-4 text-sm text-slate-600">Realtors and property owners: ask about listing access and subscription options.</p>
+          <WhatsAppEnquiryLink intent="listing" className="w-full" />
+          <a href="/subscriptions" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#1E40AF] underline underline-offset-4">Compare realtor subscription plans</a>
+        </div>
+      </section>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left: Enquiry Form */}
         <div className="lg:col-span-7">
           <EnquiryForm
+            listing={selectedProperty}
             mode={initialRef ? 'Property Enquiry' : 'General Enquiry'}
             propertyRef={initialRef}
+            propertyTitle={selectedProperty?.title}
             sourcePage="/contact"
           />
         </div>
@@ -130,20 +152,15 @@ export const ContactPage: React.FC = () => {
                   <div className="font-semibold text-slate-900">WhatsApp Desk</div>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {contact.phoneNumbers.map((phone) => (
-                      <a
+                      <WhatsAppEnquiryLink
                         key={phone.whatsappNumber}
-                        href={`https://wa.me/${phone.whatsappNumber}?text=${whatsappMessage}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() =>
-                          trackAnalyticsEvent('whatsapp_click', { sourcePage: '/contact' })
-                        }
-                        aria-label={`Chat with Naeleseneh Properties on WhatsApp using ${phone.display}`}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#16A34A] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#15803D]"
+                        phoneNumber={phone.whatsappNumber}
+                        listing={selectedProperty}
+                        details={{ propertyRef: initialRef }}
+                        sourcePage="/contact"
                       >
-                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
                         <span>{phone.display}</span>
-                      </a>
+                      </WhatsAppEnquiryLink>
                     ))}
                   </div>
                 </div>

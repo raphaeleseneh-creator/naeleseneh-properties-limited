@@ -10,10 +10,11 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
   { label: 'Lease', href: '/properties?transaction=lease' },
   { label: 'Properties', href: '/properties' },
   { label: 'About Us', href: '/about' },
-  { label: 'FAQ', href: '/faq' },
+  { label: 'Subscriptions', href: '/subscriptions' },
 ];
 
 export const SECONDARY_NAV_ITEMS: NavItem[] = [
+  { label: 'FAQ', href: '/faq' },
   { label: 'Our Services', href: '/services' },
   { label: 'News & Insights', href: '/news' },
 ];

@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { ArrowRight, ArrowUpRight, Building2, Compass, KeyRound, Landmark } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
+import { WhatsAppEnquiryLink } from '../components/WhatsAppEnquiryLink';
 
 export const ServicesPage: React.FC = () => {
   const { siteConfig, navigate, setPageMeta } = useAppState();
@@ -166,14 +167,11 @@ export const ServicesPage: React.FC = () => {
             Reach out via our enquiry form and our team will follow up directly.
           </p>
         </div>
-        <a
-          href="/contact"
-          onClick={(e) => handleNav(e, '/contact')}
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#17358F] transition-colors whitespace-nowrap shrink-0"
-        >
-          <span>Contact Us</span>
-          <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-        </a>
+        <div className="flex flex-wrap gap-3">
+          <a href="/subscriptions" onClick={(e) => handleNav(e, '/subscriptions')} className="inline-flex min-h-11 items-center gap-2 px-5 py-3 rounded-xl bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#17358F]">View listing plans <ArrowUpRight className="w-4 h-4" aria-hidden="true" /></a>
+          <WhatsAppEnquiryLink intent="listing" />
+          <a href="/contact" onClick={(e) => handleNav(e, '/contact')} className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-300 text-sm font-semibold text-[#1E40AF]">Other enquiries <ArrowUpRight className="w-4 h-4" aria-hidden="true" /></a>
+        </div>
       </section>
     </main>
   );

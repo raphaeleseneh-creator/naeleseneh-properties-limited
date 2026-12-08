@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { EnquiryForm, type EnquiryFormMode } from '../components/EnquiryForm';
 import { SmartImage } from '../components/SmartImage';
+import { WhatsAppEnquiryLink } from '../components/WhatsAppEnquiryLink';
 import { useAppState } from '../context/AppStateContext';
 import { trackAnalyticsEvent } from '../lib/analytics';
 import { formatCategoryLabel, formatTransactionLabel } from '../utils/propertyFilters';
@@ -288,6 +289,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <WhatsAppEnquiryLink listing={listing} className="sm:col-span-2" />
             <button
               type="button"
               onClick={() => openActionForm('Property Enquiry')}
@@ -433,6 +435,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
           className="lg:col-span-5"
         >
           <EnquiryForm
+            listing={listing}
             mode={formMode}
             onModeChange={setFormMode}
             propertyRef={listing.referenceCode}

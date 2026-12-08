@@ -93,7 +93,7 @@ export const HeroSection: React.FC = () => {
               {/* Recessed center navigation links */}
               <nav
                 aria-label="Primary navigation"
-                className="relative z-10 h-[62px] flex items-center justify-center gap-6 xl:gap-8 px-4"
+                className="relative z-10 h-[62px] flex items-center justify-center gap-4 xl:gap-6 px-4"
               >
                 {PRIMARY_NAV_ITEMS.map((item) => {
                   const active = isNavItemActive(item.href);
