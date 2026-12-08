@@ -1,4 +1,6 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useQuery } from 'convex/react';
+import { api } from '../../convex/_generated/api';
 import { INITIAL_SITE_CONFIG, type SiteConfig } from '../config/siteConfig';
 import { SAMPLE_ARTICLES, SAMPLE_ENQUIRIES, SAMPLE_PROPERTIES } from '../data/sampleData';
 import type {
@@ -7,6 +9,7 @@ import type {
   NewsArticle,
   PropertyListing,
 } from '../types/realEstate';
+import { toPropertyListing, type ConvexPublicListing } from '../lib/convexListings';
 
 interface SessionStateSnapshot {
   listings: PropertyListing[];
@@ -116,7 +119,6 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [isStaffDemoSignedIn, setIsStaffDemoSignedIn] = useState<boolean>(
     initial.isStaffDemoSignedIn
   );
-
   const [locationState, setLocationState] = useState<{ pathname: string; search: string }>(() => {
     if (typeof window === 'undefined') {
       return { pathname: '/', search: '' };
@@ -127,11 +129,19 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   });
 
+  // Account pages do not need the public catalogue while signing in.
+  const needsPublicListings = locationState.pathname === '/' || locationState.pathname === '/properties' || locationState.pathname.startsWith('/properties/');
+  const approvedListings = useQuery(api.listings.listApproved, needsPublicListings ? {} : 'skip');
+  const publicListings = useMemo(
+    () => (approvedListings ?? []).map((row) => toPropertyListing(row as ConvexPublicListing)),
+    [approvedListings]
+  );
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
       const snapshot: SessionStateSnapshot = {
-        listings,
+        listings: [],
         articles,
         enquiries,
         siteConfig,
@@ -141,7 +151,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } catch {
       // Ignore storage quota errors for large local preview uploads
     }
-  }, [listings, articles, enquiries, siteConfig, isStaffDemoSignedIn]);
+  }, [articles, enquiries, siteConfig, isStaffDemoSignedIn]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -327,7 +337,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         search: locationState.search,
         navigate,
         setPageMeta,
-        listings,
+        listings: publicListings,
         articles,
         enquiries,
         siteConfig,

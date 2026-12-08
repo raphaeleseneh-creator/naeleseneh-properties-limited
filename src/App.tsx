@@ -1,23 +1,32 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
+import { PortalLoading } from './components/PortalLoading';
 import { SiteFooter } from './components/SiteFooter';
 import { SiteHeader } from './components/SiteHeader';
 import { AppStateProvider, useAppState } from './context/AppStateContext';
-import { AboutPage } from './pages/AboutPage';
-import { ContactPage } from './pages/ContactPage';
-import { FaqPage } from './pages/FaqPage';
-import { HomePage } from './pages/HomePage';
-import { NewsPage } from './pages/NewsPage';
-import { PropertiesPage } from './pages/PropertiesPage';
-import { PropertyDetailPage } from './pages/PropertyDetailPage';
-import { ServicesPage } from './pages/ServicesPage';
-import { StaffPage } from './pages/StaffPage';
+const AboutPage = lazy(() => import('./pages/AboutPage').then((module) => ({ default: module.AboutPage })));
+const ContactPage = lazy(() => import('./pages/ContactPage').then((module) => ({ default: module.ContactPage })));
+const FaqPage = lazy(() => import('./pages/FaqPage').then((module) => ({ default: module.FaqPage })));
+const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
+const NewsPage = lazy(() => import('./pages/NewsPage').then((module) => ({ default: module.NewsPage })));
+const PropertiesPage = lazy(() => import('./pages/PropertiesPage').then((module) => ({ default: module.PropertiesPage })));
+const PropertyDetailPage = lazy(() => import('./pages/PropertyDetailPage').then((module) => ({ default: module.PropertyDetailPage })));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage').then((module) => ({ default: module.ResetPasswordPage })));
+const ServicesPage = lazy(() => import('./pages/ServicesPage').then((module) => ({ default: module.ServicesPage })));
+const StaffPage = lazy(() => import('./pages/StaffPage').then((module) => ({ default: module.StaffPage })));
+const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage').then((module) => ({ default: module.VerifyEmailPage })));
 
 const AppRouterView: React.FC = () => {
   const { pathname, navigate } = useAppState();
   const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
 
-  if (normalizedPath === '/staff' || normalizedPath.startsWith('/staff/')) {
+  if (normalizedPath === '/account' || normalizedPath === '/staff' || normalizedPath.startsWith('/staff/')) {
     return <StaffPage />;
+  }
+  if (normalizedPath === '/verify-email') {
+    return <VerifyEmailPage />;
+  }
+  if (normalizedPath === '/reset-password') {
+    return <ResetPasswordPage />;
   }
 
   const isHome = normalizedPath === '/';
@@ -83,7 +92,7 @@ const AppRouterView: React.FC = () => {
 export default function App() {
   return (
     <AppStateProvider>
-      <AppRouterView />
+      <Suspense fallback={<PortalLoading message="Loading?" />}><AppRouterView /></Suspense>
     </AppStateProvider>
   );
 }

@@ -1,4 +1,3 @@
-import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
@@ -23,11 +22,29 @@ export const approvalValidator = v.union(
   v.literal("rejected"),
   v.literal("suspended")
 );
+export const availabilityValidator = v.union(
+  v.literal("Available"),
+  v.literal("Under Offer"),
+  v.literal("Sold"),
+  v.literal("Rented"),
+  v.literal("Leased")
+);
+
+export const enquiryTypeValidator = v.union(
+  v.literal("General Enquiry"),
+  v.literal("Property Enquiry"),
+  v.literal("Inspection Request")
+);
+export const enquiryStatusValidator = v.union(
+  v.literal("new"),
+  v.literal("contacted"),
+  v.literal("inspection_scheduled"),
+  v.literal("closed")
+);
 
 export default defineSchema({
-  ...authTables,
-
-  // Replaces the default auth `users` table to add role + approval fields.
+  // App profile and authorization state. Convex Auth credentials, sessions,
+  // verified-email challenges and password data live in isolated components.
   users: defineTable({
     name: v.optional(v.string()),
     image: v.optional(v.string()),
@@ -37,11 +54,18 @@ export default defineSchema({
     phoneVerificationTime: v.optional(v.number()),
     isAnonymous: v.optional(v.boolean()),
     role: roleValidator,
+    isDeveloper: v.optional(v.boolean()),
     approvalStatus: approvalValidator,
     agencyName: v.optional(v.string()),
+    // Realtors only: posts allowed per calendar month. Unset means no limit.
+    monthlyPostLimit: v.optional(v.number()),
     approvedBy: v.optional(v.id("users")),
     approvedAt: v.optional(v.number()),
-  }).index("email", ["email"]),
+  })
+    .index("email", ["email"])
+    .index("by_role", ["role"])
+    .index("by_developer", ["isDeveloper"])
+    .index("by_approval_status", ["approvalStatus"]),
 
   // Staff-created invitations. Applied only after the invited email is verified.
   invites: defineTable({
@@ -51,6 +75,35 @@ export default defineSchema({
     createdAt: v.number(),
     claimedAt: v.optional(v.number()),
   }).index("by_email", ["email"]),
+
+  // Posts made by each realtor per month. Kept apart from listings so that
+  // deleting a listing does not give the post back.
+  postUsage: defineTable({
+    userId: v.id("users"),
+    month: v.string(),
+    count: v.number(),
+  }).index("by_user_and_month", ["userId", "month"]),
+
+  // Messages sent from the website's enquiry forms. Staff-only to read.
+  enquiries: defineTable({
+    reference: v.string(),
+    type: enquiryTypeValidator,
+    name: v.string(),
+    email: v.string(),
+    phone: v.string(),
+    message: v.string(),
+    propertyRef: v.optional(v.string()),
+    propertyTitle: v.optional(v.string()),
+    preferredWindow: v.optional(v.string()),
+    sourcePage: v.optional(v.string()),
+    status: enquiryStatusValidator,
+    staffNotes: v.optional(v.string()),
+    handledBy: v.optional(v.string()),
+    updatedAt: v.number(),
+  })
+    .index("by_status", ["status"])
+    .index("by_email", ["email"])
+    .index("by_property_ref", ["propertyRef"]),
 
   // One table for submissions and public listings. Only rows with
   // moderationStatus === "approved" are ever returned to the public.
@@ -63,6 +116,9 @@ export default defineSchema({
     agencyName: v.optional(v.string()),
     // Phase 3: set when an approved realtor submits while signed in
     ownerUserId: v.optional(v.id("users")),
+    attributionName: v.optional(v.string()),
+    attributionCompany: v.optional(v.string()),
+    attributionPhone: v.optional(v.string()),
 
     // Property (mirrors src/types/realEstate.ts PropertyListing)
     referenceCode: v.optional(v.string()),
@@ -78,13 +134,14 @@ export default defineSchema({
     priceNumeric: v.number(),
     priceDisplay: v.string(),
     priceCadence: v.optional(v.string()),
-    availability: v.string(),
+    availability: availabilityValidator,
     landSize: v.string(),
     titleDocument: v.string(),
     bedrooms: v.optional(v.number()),
     bathrooms: v.optional(v.number()),
     features: v.array(v.string()),
     photoStorageIds: v.array(v.id("_storage")),
+    authorizationConfirmedAt: v.number(),
 
     // Moderation
     moderationStatus,
@@ -96,5 +153,7 @@ export default defineSchema({
   })
     .index("by_status", ["moderationStatus", "updatedAt"])
     .index("by_slug", ["slug"])
-    .index("by_owner", ["ownerUserId"]),
+    .index("by_owner", ["ownerUserId"])
+    .index("by_owner_and_status", ["ownerUserId", "moderationStatus"])
+    .index("by_submitter_email", ["submitterEmail", "updatedAt"]),
 });

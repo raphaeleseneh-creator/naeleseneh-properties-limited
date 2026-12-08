@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { useConvexAuth } from 'convex/react';
 import { useAppState } from '../context/AppStateContext';
 import { BrandLogo } from './BrandLogo';
 import { PRIMARY_NAV_ITEMS, SECONDARY_NAV_ITEMS } from './NavLinks';
@@ -11,6 +12,7 @@ interface SiteHeaderProps {
 export const SiteHeader: React.FC<SiteHeaderProps> = ({ variant = 'standard' }) => {
   const { pathname, search, navigate } = useAppState();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isAuthenticated } = useConvexAuth();
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -82,6 +84,15 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ variant = 'standard' }) 
           <div className="flex items-center gap-3 shrink-0">
             {variant === 'standard' && (
               <a
+                href="/account"
+                onClick={(e) => handleLinkClick(e, '/account')}
+                className="hidden lg:inline-flex whitespace-nowrap text-sm font-semibold text-slate-700 hover:text-[#1E40AF]"
+              >
+                {isAuthenticated ? 'My account' : 'Sign in'}
+              </a>
+            )}
+            {variant === 'standard' && (
+              <a
                 href="/contact"
                 onClick={(e) => handleLinkClick(e, '/contact')}
                 className="hidden lg:inline-flex items-center gap-1.5 group whitespace-nowrap shrink-0"
@@ -136,6 +147,13 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ variant = 'standard' }) 
                 </a>
               );
             })}
+            <a
+              href="/account"
+              onClick={(e) => handleLinkClick(e, '/account')}
+              className="block px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#1E40AF]"
+            >
+              {isAuthenticated ? 'My account' : 'Sign in or create account'}
+            </a>
             <div className="pt-2">
               <a
                 href="/contact"

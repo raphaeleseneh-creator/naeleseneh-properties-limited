@@ -101,7 +101,7 @@ export const PropertiesPage: React.FC = () => {
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
       <div className="max-w-3xl">
         <p className="text-xs font-semibold tracking-wider text-[#1E40AF] uppercase">
-          Property Directory · Sample Preview Listings
+          Verified Property Directory
         </p>
         <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
           Browse Properties &amp; Land

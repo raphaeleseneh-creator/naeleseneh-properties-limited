@@ -60,6 +60,11 @@ export interface PropertyListing {
   };
   isSample: boolean;
   updatedAt: string;
+  attribution?: {
+    name?: string;
+    company?: string;
+    phone?: string;
+  };
 }
 
 export type PriceBand =

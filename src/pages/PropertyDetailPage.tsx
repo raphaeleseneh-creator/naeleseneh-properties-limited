@@ -371,6 +371,19 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
             <h2 className="text-xl font-bold text-slate-900">Property Overview</h2>
             <p className="mt-3 text-base text-slate-600 leading-relaxed">{listing.description}</p>
 
+            {(listing.attribution?.name || listing.attribution?.company) && (
+              <div className="mt-6 border-l-2 border-[#1E40AF] pl-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Listing representative</p>
+                <p className="mt-1 font-bold text-slate-900">
+                  {listing.attribution.name || 'Naeleseneh representative'}
+                </p>
+                {listing.attribution.company && (
+                  <p className="text-sm text-slate-600">{listing.attribution.company}</p>
+                )}
+                <p className="mt-2 text-xs text-slate-500">Enquiries for this property are handled by Naeleseneh Properties.</p>
+              </div>
+            )}
+
             {listing.features.length > 0 && (
               <div className="mt-6 pt-6 border-t border-slate-100">
                 <h3 className="text-sm font-bold text-slate-900 mb-3">Notable Features</h3>

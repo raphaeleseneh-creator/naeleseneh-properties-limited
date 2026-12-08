@@ -1,48 +1,48 @@
-import { Password } from "@convex-dev/auth/providers/Password";
-import { convexAuth } from "@convex-dev/auth/server";
-import { ResetPasswordOTP, VerifyEmailOTP } from "./emailOtp";
+import { components, internal } from "./_generated/api";
+import { env } from "./_generated/server";
+import { setupEmailPassword } from "@convex-dev/auth/methods/email-password/server";
+import { setupGoogle } from "@convex-dev/auth/methods/google/server";
+import { setupConvexAuth } from "@convex-dev/auth/server";
 
-export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
-  providers: [
-    Password({
-      // Only email + name are read from the client. Role/approval can never be
-      // supplied by the browser.
-      profile(params) {
-        const email = String(params.email ?? "").trim().toLowerCase();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Invalid email");
-        const name = params.name ? String(params.name).trim().slice(0, 120) : undefined;
-        return { email, ...(name ? { name } : {}) };
-      },
-      validatePasswordRequirements(password: string) {
-        if (
-          password.length < 10 ||
-          !/[a-z]/i.test(password) ||
-          !/[0-9]/.test(password)
-        ) {
-          throw new Error("Password must be 10+ characters and include letters and numbers.");
-        }
-      },
-      verify: VerifyEmailOTP, // email verification on sign-up
-      reset: ResetPasswordOTP, // password recovery
-    }),
-  ],
-  callbacks: {
-    // New accounts are ALWAYS unapproved with no role. Existing users keep
-    // their role/approval; sign-in never modifies them.
-    async createOrUpdateUser(ctx, args) {
-      if (args.existingUserId) {
-        if (args.profile.emailVerified) {
-          await ctx.db.patch(args.existingUserId, { emailVerificationTime: Date.now() });
-        }
-        return args.existingUserId;
-      }
-      return ctx.db.insert("users", {
-        email: args.profile.email,
-        name: args.profile.name as string | undefined,
-        ...(args.profile.emailVerified ? { emailVerificationTime: Date.now() } : {}),
-        role: "none",
-        approvalStatus: "pending",
-      });
-    },
+const siteUrl = env.SITE_URL ?? "http://localhost:3000";
+
+// Our mailer takes the same arguments as Resend's and can use Gmail instead. The
+// explicit return type avoids a circular type between this file and the API.
+function mailer(): typeof components.resend.lib.sendEmail {
+  return internal.mailer.sendEmail as any;
+}
+
+export const auth = setupConvexAuth({ component: components.auth });
+
+export const { signOut, refreshSession, isAuthenticated } = auth;
+
+export const { startSignInWithGoogle, completeSignInWithGoogle } = setupGoogle(auth, {
+  component: components.authGoogle,
+  allowedRedirectOrigins: [new URL(siteUrl).origin],
+}).attachUserCallbacks({ createUser: internal.users.createGoogleUser, onSignIn: internal.roles.onSignIn });
+
+export const {
+  signUpWithEmailPassword,
+  completeSignUpWithEmailPassword,
+  signInWithEmailPassword,
+  changePassword,
+  startChangeEmail,
+  completeChangeEmail,
+  startPasswordRecovery,
+  checkPasswordRecovery,
+  completePasswordRecovery,
+} = setupEmailPassword(auth, {
+  component: components.authEmail,
+  passwordComponent: components.authPassword,
+  emailSender: {
+    kind: "resend",
+    sendEmail: mailer(),
+    apiKey: env.RESEND_API_KEY ?? "",
+    from: `${env.SENDER_NAME ?? "Naeleseneh Properties"} <${env.SENDER_EMAIL ?? "no-reply@example.com"}>`,
   },
-});
+  urls: {
+    signUp: `${siteUrl}/verify-email`,
+    changeEmail: `${siteUrl}/confirm-email-change`,
+    recovery: `${siteUrl}/reset-password`,
+  },
+}).attachUserCallbacks({ createUser: internal.users.createUser, onSignIn: internal.roles.onSignIn });

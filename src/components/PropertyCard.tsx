@@ -90,6 +90,11 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             <p className="mt-3 text-sm text-slate-600 leading-relaxed line-clamp-3">
               {listing.summary}
             </p>
+            {(listing.attribution?.name || listing.attribution?.company) && (
+              <p className="mt-3 text-xs font-semibold text-slate-500">
+                Listed by {listing.attribution.company || listing.attribution.name}
+              </p>
+            )}
           </div>
 
           <div className="pt-4 border-t border-slate-100 flex flex-wrap items-end justify-between gap-4">
@@ -175,6 +180,11 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           <p className="mt-2.5 text-sm text-slate-600 leading-relaxed line-clamp-2">
             {listing.summary}
           </p>
+          {(listing.attribution?.name || listing.attribution?.company) && (
+            <p className="mt-2 text-xs font-semibold text-slate-500">
+              Listed by {listing.attribution.company || listing.attribution.name}
+            </p>
+          )}
         </div>
 
         <div className="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-3">

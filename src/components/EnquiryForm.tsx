@@ -1,6 +1,9 @@
 import React, { useEffect, useId, useState } from 'react';
 import { CheckCircle2, Mail } from 'lucide-react';
+import { useMutation } from 'convex/react';
+import { api } from '../../convex/_generated/api';
 import { useAppState } from '../context/AppStateContext';
+import { readableError } from '../lib/errors';
 import { trackAnalyticsEvent } from '../lib/analytics';
 import { validateContactForm, type ValidationErrors } from '../utils/propertyFilters';
 
@@ -21,7 +24,11 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
   sourcePage = 'contact',
   onModeChange,
 }) => {
-  const { addEnquiry, siteConfig } = useAppState();
+  const { siteConfig } = useAppState();
+  const submitEnquiry = useMutation(api.enquiries.submit);
+  const [website, setWebsite] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
   const baseId = useId();
 
   const [name, setName] = useState('');
@@ -36,66 +43,45 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
     setSubmittedRef(null);
   }, [mode, propertyRef]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const validationErrors = validateContactForm({ name, email, phone, message });
     setErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) {
+    setSendError(null);
+    if (Object.keys(validationErrors).length > 0 || sending) {
       return;
     }
 
-    const created = addEnquiry({
-      type: mode,
-      name: name.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      propertyRef: propertyRef.trim() || undefined,
-      propertyTitle: propertyTitle.trim() || undefined,
-      preferredWindow: mode === 'Inspection Request' ? preferredWindow : undefined,
-      message: message.trim(),
-    });
-
-    if (mode === 'Inspection Request') {
-      trackAnalyticsEvent('inspection_request', {
+    setSending(true);
+    try {
+      const created = await submitEnquiry({
+        type: mode,
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        propertyRef: propertyRef.trim() || undefined,
+        propertyTitle: propertyTitle.trim() || undefined,
+        preferredWindow: mode === 'Inspection Request' ? preferredWindow : undefined,
+        message: message.trim(),
+        sourcePage,
+        website: website || undefined,
+      });
+      trackAnalyticsEvent(mode === 'Inspection Request' ? 'inspection_request' : 'property_enquiry', {
         propertyRef,
         propertyTitle,
         sourcePage,
       });
-    } else {
-      trackAnalyticsEvent('property_enquiry', {
-        propertyRef,
-        propertyTitle,
-        sourcePage,
-      });
+      setSubmittedRef(created.reference);
+      setName('');
+      setEmail('');
+      setPhone('');
+      setMessage('');
+      setErrors({});
+    } catch (error) {
+      setSendError(readableError(error));
+    } finally {
+      setSending(false);
     }
-
-    setSubmittedRef(created.id);
-
-    if (siteConfig.contact.emailVerified && siteConfig.contact.emailHref) {
-      const subject = `${mode}${propertyRef ? ` — ${propertyRef}` : ''}`;
-      const body = [
-        `Name: ${name.trim()}`,
-        `Phone: ${phone.trim()}`,
-        `Email: ${email.trim()}`,
-        propertyRef ? `Property reference: ${propertyRef.trim()}` : '',
-        propertyTitle ? `Property: ${propertyTitle.trim()}` : '',
-        mode === 'Inspection Request' ? `Preferred timeframe: ${preferredWindow}` : '',
-        '',
-        message.trim(),
-      ]
-        .filter((line) => line !== '')
-        .join('\n');
-
-      window.location.href = `${siteConfig.contact.emailHref}?subject=${encodeURIComponent(
-        subject
-      )}&body=${encodeURIComponent(body)}`;
-    }
-
-    setName('');
-    setEmail('');
-    setPhone('');
-    setMessage('');
-    setErrors({});
   };
 
   return (
@@ -131,9 +117,10 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
       <div className="mb-5 flex items-start gap-2.5 rounded-xl bg-[#EFF6FF] border border-blue-200/70 p-3.5 text-xs sm:text-sm text-slate-700">
         <Mail className="w-4 h-4 text-[#1E40AF] shrink-0 mt-0.5" aria-hidden="true" />
         <div>
-          <p className="font-semibold text-slate-900">Send your enquiry by email</p>
+          <p className="font-semibold text-slate-900">Sent straight to our office</p>
           <p className="mt-0.5 text-slate-600">
-            Submit the form to prepare a message to {siteConfig.contact.emailDisplay} in your email app. Review it there, then press send.
+            Our team receives your message immediately and will contact you by phone or email.
+            {siteConfig.contact.emailDisplay && ` You can also write to ${siteConfig.contact.emailDisplay}.`}
           </p>
         </div>
       </div>
@@ -163,24 +150,31 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
             <div>
               <h4 className="text-base font-bold text-slate-900">
                 {mode === 'Inspection Request'
-                  ? 'Inspection request prepared'
-                  : 'Enquiry email prepared'}
+                  ? 'Inspection request received'
+                  : 'Enquiry received'}
               </h4>
               <p className="mt-1 text-sm text-slate-700">
-                Your email app should now be open with the details filled in. Review the message and press send to deliver it to our team. Reference: {submittedRef}.
+                Thank you. A member of our team will contact you shortly. Your reference is{' '}
+                <span className="font-mono font-semibold">{submittedRef}</span>.
               </p>
               <button
                 type="button"
                 onClick={() => setSubmittedRef(null)}
                 className="mt-4 inline-flex items-center px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:border-[#1E40AF] hover:text-[#1E40AF] transition-colors"
               >
-                Prepare another enquiry
+                Send another enquiry
               </button>
             </div>
           </div>
         </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+            <label>
+              Leave this field empty
+              <input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+            </label>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
@@ -311,13 +305,22 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
             )}
           </div>
 
+          {sendError && (
+            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+              {sendError}
+            </p>
+          )}
+
           <button
             type="submit"
-            className="w-full sm:w-auto px-6 py-3 rounded-full bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#17358F] transition-colors cursor-pointer"
+            disabled={sending}
+            className="w-full sm:w-auto px-6 py-3 rounded-full bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#17358F] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait"
           >
-            {mode === 'Inspection Request'
-              ? 'Prepare Inspection Request'
-              : 'Prepare Email Enquiry'}
+            {sending
+              ? 'Sending…'
+              : mode === 'Inspection Request'
+                ? 'Send Inspection Request'
+                : 'Send Enquiry'}
           </button>
         </form>
       )}

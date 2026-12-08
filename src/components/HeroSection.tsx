@@ -6,8 +6,10 @@ import { BrandLogo } from './BrandLogo';
 import { PRIMARY_NAV_ITEMS } from './NavLinks';
 import { SiteHeader } from './SiteHeader';
 import { SmartImage } from './SmartImage';
+import { useConvexAuth } from 'convex/react';
 
 export const HeroSection: React.FC = () => {
+  const { isAuthenticated } = useConvexAuth();
   const { navigate, pathname, search } = useAppState();
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -114,7 +116,14 @@ export const HeroSection: React.FC = () => {
               </nav>
 
               {/* Upper-right white cutout panel for Contact Us pill + circular arrow */}
-              <div className="relative z-10 bg-white pl-7 pr-3 pt-2 pb-4 rounded-bl-[28px] shrink-0">
+              <div className="relative z-10 bg-white pl-7 pr-3 pt-2 pb-4 rounded-bl-[28px] shrink-0 flex items-center gap-4">
+                <a
+                  href="/account"
+                  onClick={(e) => handleNavClick(e, '/account')}
+                  className="whitespace-nowrap text-sm font-semibold text-slate-700 hover:text-[#1E40AF]"
+                >
+                  {isAuthenticated ? 'My account' : 'Sign in'}
+                </a>
                 <a
                   href="/contact"
                   onClick={(e) => handleNavClick(e, '/contact')}
