@@ -86,12 +86,12 @@ export const ContactPage: React.FC = () => {
                 <Phone className="w-4 h-4 text-[#1E40AF] shrink-0 mt-1" aria-hidden="true" />
                 <div>
                   <div className="font-semibold text-slate-900">Telephone</div>
-                  <div className="mt-1 flex flex-col items-start gap-1">
+                  <div className="flex flex-col items-start">
                     {contact.phoneNumbers.map((phone) => (
                       <a
                         key={phone.href}
                         href={phone.href}
-                        className="text-[#1E40AF] hover:underline font-medium tabular-nums"
+                        className="inline-flex min-h-11 items-center text-[#1E40AF] hover:underline font-medium tabular-nums"
                       >
                         {phone.display}
                       </a>
@@ -107,7 +107,7 @@ export const ContactPage: React.FC = () => {
                   {contact.emailVerified && contact.emailHref ? (
                     <a
                       href={contact.emailHref}
-                      className="text-[#1E40AF] hover:underline font-medium"
+                      className="inline-flex min-h-11 items-center break-all text-[#1E40AF] hover:underline font-medium"
                     >
                       {contact.emailDisplay}
                     </a>
@@ -126,7 +126,7 @@ export const ContactPage: React.FC = () => {
                       href={contact.mapDirectionsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-1 inline-flex items-start gap-1.5 font-medium text-[#1E40AF] hover:underline"
+                      className="inline-flex min-h-11 items-start gap-1.5 py-2 font-medium text-[#1E40AF] hover:underline"
                       aria-label="Locate Naeleseneh Properties office on Google Maps"
                     >
                       <span>{contact.officeAddress}</span>

@@ -71,7 +71,7 @@ export const INITIAL_SITE_CONFIG: SiteConfig = {
     emailHref: 'mailto:philoeseneh@yahoo.com',
     addressVerified: true,
     officeAddress: 'F74, Road 2, Ikota Shopping Complex, Lagos, Nigeria',
-    officeHours: 'Monday – Friday, 9:00 AM – 5:00 PM WAT (Provisional)',
+    officeHours: 'Monday – Friday, 9:00 AM – 5:00 PM WAT',
     socialLinks: [
       { label: 'Instagram', url: undefined, verified: false },
       { label: 'LinkedIn', url: undefined, verified: false },

@@ -117,7 +117,7 @@ export function EnquiriesView({
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
                       <span className={`text-sm truncate ${item.status === 'new' ? 'font-extrabold text-slate-950' : 'font-semibold text-slate-800'}`}>{item.name}</span>
-                      <span className="text-[11px] text-slate-400 shrink-0">{timeAgo(item._creationTime)}</span>
+                      <span className="text-xs text-slate-500 shrink-0">{timeAgo(item._creationTime)}</span>
                     </span>
                     <span className="block text-xs text-slate-500 truncate">{item.type}{item.propertyRef ? ` · ${item.propertyRef}` : ''}</span>
                     <span className="mt-1.5 flex items-end justify-between gap-2">
@@ -186,8 +186,8 @@ function EnquiryDetail({
           <Card className="p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-2">
               <Pill tone={meta.tone}>{meta.label}</Pill>
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">{enquiry.type}</span>
-              <span className="text-xs text-slate-400">· {enquiry.reference}</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{enquiry.type}</span>
+              <span className="text-xs text-slate-500">· {enquiry.reference}</span>
             </div>
             <h1 className="mt-3 text-xl sm:text-2xl font-extrabold text-slate-950">{enquiry.name}</h1>
             <p className="mt-1 text-sm text-slate-500">Received {formatDate(enquiry._creationTime)} at {new Date(enquiry._creationTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}{enquiry.sourcePage ? ` from the ${enquiry.sourcePage} page` : ''}</p>
@@ -202,10 +202,10 @@ function EnquiryDetail({
           {(listing || enquiry.propertyRef) && (
             <Card className="p-4 flex items-center gap-4">
               <span className="w-20 h-16 shrink-0 rounded-xl overflow-hidden bg-slate-100 grid place-items-center">
-                {listing?.photoUrls[0] ? <img src={listing.photoUrls[0]} alt="" className="w-full h-full object-cover" /> : <Building2 className="w-5 h-5 text-slate-400" />}
+                {listing?.photoUrls[0] ? <img src={listing.photoUrls[0]} alt="" className="w-full h-full object-cover" /> : <Building2 className="w-5 h-5 text-slate-500" />}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-slate-400">{enquiry.propertyRef}</p>
+                <p className="text-xs font-semibold text-slate-500">{enquiry.propertyRef}</p>
                 <p className="text-sm font-bold text-slate-900 truncate">{listing?.title ?? enquiry.propertyTitle ?? 'Property'}</p>
                 {listing && <p className="text-xs text-slate-500 truncate">Listed by {[listing.attributionName, listing.attributionCompany].filter(Boolean).join(', ') || 'the office'}{listing.attributionPhone ? ` · ${listing.attributionPhone}` : ''}</p>}
                 {!listing && <p className="text-xs text-slate-500">This property is no longer in the system.</p>}
@@ -228,7 +228,7 @@ function EnquiryDetail({
               <textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={4} placeholder="e.g. Called on Monday, inspection set for Saturday 10am. Realtor informed." className={`mt-1.5 ${inputClass} h-auto py-3`} />
             </label>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-slate-400">{enquiry.handledBy ? `Last updated by ${enquiry.handledBy}, ${timeAgo(enquiry.updatedAt)}` : 'Not handled yet'}</p>
+              <p className="text-xs text-slate-500">{enquiry.handledBy ? `Last updated by ${enquiry.handledBy}, ${timeAgo(enquiry.updatedAt)}` : 'Not handled yet'}</p>
               <button disabled={busy || notes === (enquiry.staffNotes ?? '')} onClick={() => run(async () => { await update({ id: enquiry._id, staffNotes: notes }); return 'Notes saved.'; })} className="h-9 px-4 rounded-lg bg-[#1E40AF] text-white text-xs font-bold disabled:opacity-40">Save notes</button>
             </div>
           </Card>
@@ -244,9 +244,9 @@ function EnquiryDetail({
               </div>
             </div>
             <dl className="mt-5 space-y-2.5 text-sm">
-              <div className="flex justify-between gap-3"><dt className="text-slate-400">Phone</dt><dd className="font-semibold text-right break-all">{enquiry.phone}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-slate-400">Email</dt><dd className="font-semibold text-right break-all">{enquiry.email}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-slate-400">Received</dt><dd className="font-semibold">{formatDate(enquiry._creationTime)}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-slate-500">Phone</dt><dd className="font-semibold text-right break-all">{enquiry.phone}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-slate-500">Email</dt><dd className="font-semibold text-right break-all">{enquiry.email}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-slate-500">Received</dt><dd className="font-semibold">{formatDate(enquiry._creationTime)}</dd></div>
             </dl>
             <div className="mt-5 grid gap-2">
               <a href={`tel:${enquiry.phone.replace(/\s/g, '')}`} className="flex items-center justify-center gap-2 h-11 rounded-xl bg-[#3B5BDB] text-sm font-bold hover:bg-[#3451C7]"><Phone className="w-4 h-4" />Call {firstName}</a>

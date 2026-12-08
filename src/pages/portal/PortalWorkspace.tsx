@@ -96,12 +96,12 @@ export function PortalWorkspace({ me }: { me: Me }) {
         type="button"
         onClick={() => setView(item.id)}
         aria-current={active ? 'page' : undefined}
-        className={`group relative grid place-items-center w-11 h-11 rounded-xl transition-colors ${active ? 'bg-[#E8EDFB] text-[#1E40AF]' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'}`}
+        className={`group relative grid place-items-center w-11 h-11 rounded-xl transition-colors ${active ? 'bg-[#E8EDFB] text-[#1E40AF]' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-700'}`}
       >
         {active && <span className="absolute -left-[20px] top-2 bottom-2 w-1 rounded-r-full bg-[#1E40AF]" aria-hidden="true" />}
         <Icon className="w-5 h-5" />
         <span className="sr-only">{item.label}</span>
-        {item.badge ? <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold grid place-items-center" aria-label={`${item.badge} new`}>{item.badge > 99 ? '99+' : item.badge}</span> : null}
+        {item.badge ? <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold grid place-items-center" aria-label={`${item.badge} new`}>{item.badge > 99 ? '99+' : item.badge}</span> : null}
         <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-[#0B1F3A] px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity z-50" aria-hidden="true">{item.label}</span>
       </button>
     );
@@ -117,7 +117,7 @@ export function PortalWorkspace({ me }: { me: Me }) {
           {nav.map(railButton)}
           <div className="mt-auto flex flex-col items-center gap-2">
             {railButton({ id: 'settings', label: settingsLabel, icon: Settings })}
-            <button type="button" onClick={() => signOut()} title="Sign out" className="grid place-items-center w-11 h-11 rounded-xl text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+            <button type="button" onClick={() => signOut()} title="Sign out" className="grid place-items-center w-11 h-11 rounded-xl text-slate-500 hover:bg-rose-50 hover:text-rose-600">
               <LogOut className="w-5 h-5" /><span className="sr-only">Sign out</span>
             </button>
           </div>
@@ -137,7 +137,7 @@ export function PortalWorkspace({ me }: { me: Me }) {
               {isStaff && (
                 <button onClick={() => setView('enquiries')} className="relative grid place-items-center w-10 h-10 rounded-full bg-[#F1F3F9] text-slate-600 hover:text-[#1E40AF]" aria-label={newEnquiries ? `${newEnquiries} new enquiries` : 'Enquiries'}>
                   <Bell className="w-[18px] h-[18px]" />
-                  {newEnquiries > 0 && <span className="absolute top-1.5 right-2 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white" />}
+                  {newEnquiries > 0 && <span className="absolute top-1.5 right-2 w-2.5 h-2.5 rounded-full bg-rose-600 ring-2 ring-white" />}
                 </button>
               )}
               <button onClick={() => setView('settings')} className="flex items-center gap-3 rounded-full sm:pl-3 hover:bg-[#F7F8FC]">
@@ -201,7 +201,7 @@ export function PortalWorkspace({ me }: { me: Me }) {
                   <p className="mt-1 mb-6 text-sm text-slate-500">New listings use these details. Buyers see your name and agency; only the office sees your phone number.</p>
                   <ProfileForm me={me} />
                   {me.hasPassword && <ChangePasswordForm />}
-                  <p className="mt-8 pt-6 border-t border-slate-100 text-xs text-slate-400">Signed in as {me.email}</p>
+                  <p className="mt-8 pt-6 border-t border-slate-100 text-xs text-slate-500">Signed in as {me.email}</p>
                 </Card>
               </div>
             )}
@@ -225,7 +225,7 @@ export function PortalWorkspace({ me }: { me: Me }) {
                   <button key={item.id} onClick={() => setView(item.id)} className={`w-full flex items-center gap-3 h-11 px-3 rounded-xl text-sm font-bold ${active ? 'bg-[#E8EDFB] text-[#1E40AF]' : 'text-slate-600 hover:bg-slate-50'}`}>
                     <Icon className="w-5 h-5" />
                     <span className="flex-1 text-left">{item.label}</span>
-                    {'badge' in item && item.badge ? <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-[11px] grid place-items-center">{item.badge}</span> : null}
+                    {'badge' in item && item.badge ? <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[11px] grid place-items-center">{item.badge}</span> : null}
                   </button>
                 );
               })}

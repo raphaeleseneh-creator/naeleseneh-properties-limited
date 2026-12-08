@@ -19,7 +19,8 @@ interface SessionStateSnapshot {
   isStaffDemoSignedIn: boolean;
 }
 
-const SESSION_KEY = 'naeleseneh_preview_session_v2';
+// Bumped when the built-in page copy changes, so old drafts are not reused.
+const SESSION_KEY = 'naeleseneh_preview_session_v3';
 
 function loadInitialSession(): SessionStateSnapshot {
   if (typeof window !== 'undefined') {
@@ -88,6 +89,8 @@ interface AppContextValue {
   navigate: (to: string, options?: { replace?: boolean; scrollTop?: boolean }) => void;
   setPageMeta: (meta: PageMetaInput) => void;
   listings: PropertyListing[];
+  /** True until the published properties have arrived from the server. */
+  listingsLoading: boolean;
   articles: NewsArticle[];
   enquiries: EnquiryItem[];
   siteConfig: SiteConfig;
@@ -338,6 +341,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         navigate,
         setPageMeta,
         listings: publicListings,
+        listingsLoading: needsPublicListings && approvedListings === undefined,
         articles,
         enquiries,
         siteConfig,

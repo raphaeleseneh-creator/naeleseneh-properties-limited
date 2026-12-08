@@ -20,13 +20,28 @@ export const DEFAULT_PROPERTY_FILTERS: PropertyFilters = {
 
 const VALID_TRANSACTIONS = new Set<string>(['sale', 'rent', 'lease']);
 const VALID_CATEGORIES = new Set<string>(['land', 'residential', 'commercial']);
-const VALID_PRICE_BANDS = new Set<string>([
-  'all',
-  'under-50m',
-  '50m-150m',
-  '150m-500m',
-  'above-500m',
-]);
+const SALE_PRICE_BANDS: Array<{ value: PriceBand; label: string }> = [
+  { value: 'under-50m', label: 'Under ₦50M' },
+  { value: '50m-150m', label: '₦50M – ₦150M' },
+  { value: '150m-500m', label: '₦150M – ₦500M' },
+  { value: 'above-500m', label: 'Above ₦500M' },
+];
+const RENT_PRICE_BANDS: Array<{ value: PriceBand; label: string }> = [
+  { value: 'under-2m', label: 'Under ₦2M' },
+  { value: '2m-5m', label: '₦2M – ₦5M' },
+  { value: '5m-15m', label: '₦5M – ₦15M' },
+  { value: 'above-15m', label: 'Above ₦15M' },
+];
+
+/** Budget choices that make sense for the chosen transaction. */
+export function priceBandsFor(transaction: TransactionType | 'all') {
+  return transaction === 'rent' || transaction === 'lease' ? RENT_PRICE_BANDS : SALE_PRICE_BANDS;
+}
+
+/** A budget carried over from another transaction type is dropped. */
+export function validPriceBand(band: string, transaction: TransactionType | 'all'): PriceBand {
+  return priceBandsFor(transaction).find((item) => item.value === band)?.value ?? 'all';
+}
 const VALID_AVAILABILITIES = new Set<string>([
   'Available',
   'Under Offer',
@@ -44,18 +59,18 @@ export function parseFilterParams(search: string): PropertyFilters {
   const availabilityRaw = params.get('availability') ?? '';
   const sortRaw = params.get('sort') ?? '';
 
+  const transaction = VALID_TRANSACTIONS.has(transactionRaw)
+    ? (transactionRaw as TransactionType)
+    : 'all';
+
   return {
     query: (params.get('q') ?? '').trim(),
-    transaction: VALID_TRANSACTIONS.has(transactionRaw)
-      ? (transactionRaw as TransactionType)
-      : 'all',
+    transaction,
     category: VALID_CATEGORIES.has(categoryRaw)
       ? (categoryRaw as PropertyCategory)
       : 'all',
     location: (params.get('location') ?? 'all').trim() || 'all',
-    priceBand: VALID_PRICE_BANDS.has(priceBandRaw)
-      ? (priceBandRaw as PriceBand)
-      : 'all',
+    priceBand: validPriceBand(priceBandRaw, transaction),
     availability: VALID_AVAILABILITIES.has(availabilityRaw)
       ? (availabilityRaw as AvailabilityStatus)
       : 'all',
@@ -69,7 +84,8 @@ export function buildFilterSearchParams(filters: PropertyFilters): string {
   if (filters.transaction !== 'all') params.set('transaction', filters.transaction);
   if (filters.category !== 'all') params.set('category', filters.category);
   if (filters.location && filters.location !== 'all') params.set('location', filters.location);
-  if (filters.priceBand !== 'all') params.set('price', filters.priceBand);
+  const priceBand = validPriceBand(filters.priceBand, filters.transaction);
+  if (priceBand !== 'all') params.set('price', priceBand);
   if (filters.availability !== 'all') params.set('availability', filters.availability);
   if (filters.sort !== 'featured') params.set('sort', filters.sort);
   const serialized = params.toString();
@@ -86,6 +102,14 @@ export function matchesPriceBand(priceNumeric: number, band: PriceBand): boolean
       return priceNumeric > 150_000_000 && priceNumeric <= 500_000_000;
     case 'above-500m':
       return priceNumeric > 500_000_000;
+    case 'under-2m':
+      return priceNumeric < 2_000_000;
+    case '2m-5m':
+      return priceNumeric >= 2_000_000 && priceNumeric <= 5_000_000;
+    case '5m-15m':
+      return priceNumeric > 5_000_000 && priceNumeric <= 15_000_000;
+    case 'above-15m':
+      return priceNumeric > 15_000_000;
     case 'all':
     default:
       return true;

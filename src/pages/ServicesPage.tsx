@@ -55,7 +55,7 @@ export const ServicesPage: React.FC = () => {
           <a
             href="/properties?transaction=sale"
             onClick={(e) => handleNav(e, '/properties?transaction=sale')}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#1E40AF] hover:underline"
+            className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-[#1E40AF] hover:underline"
           >
             <span>Explore Properties for Sale</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -82,7 +82,7 @@ export const ServicesPage: React.FC = () => {
           <a
             href="/properties?transaction=rent"
             onClick={(e) => handleNav(e, '/properties?transaction=rent')}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#1E40AF] hover:underline"
+            className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-[#1E40AF] hover:underline"
           >
             <span>Explore Rental Listings</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -109,7 +109,7 @@ export const ServicesPage: React.FC = () => {
           <a
             href="/properties?transaction=lease"
             onClick={(e) => handleNav(e, '/properties?transaction=lease')}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#1E40AF] hover:underline"
+            className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-[#1E40AF] hover:underline"
           >
             <span>Explore Lease Listings</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -117,8 +117,8 @@ export const ServicesPage: React.FC = () => {
         </article>
       </section>
 
-      {/* Configurable Sourcing & Advisory Consultancy Section */}
-      {siteConfig.services.showSourcingAndConsultancy ? (
+      {/* Sourcing & consultancy: shown once switched on in site settings */}
+      {siteConfig.services.showSourcingAndConsultancy && (
         <section className="border border-blue-200 bg-[#EFF6FF]/60 rounded-2xl p-7 sm:p-10">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="max-w-2xl space-y-3">
@@ -143,19 +143,6 @@ export const ServicesPage: React.FC = () => {
             </a>
           </div>
         </section>
-      ) : (
-        <section className="border border-dashed border-slate-300 bg-slate-50/70 rounded-2xl p-6 text-sm text-slate-600">
-          <p className="font-semibold text-slate-800">
-            Configurable Section: Property Sourcing &amp; Consultancy
-          </p>
-          <p className="mt-1">
-            Currently hidden from public visitors until client confirmation. Administrators can enable{' '}
-            <code className="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-slate-200">
-              services.showSourcingAndConsultancy
-            </code>{' '}
-            in site configuration or preview it from the Staff Portal Configuration tab.
-          </p>
-        </section>
       )}
 
       <section className="border-t border-slate-200 pt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
@@ -170,7 +157,7 @@ export const ServicesPage: React.FC = () => {
         <div className="flex flex-wrap gap-3">
           <a href="/subscriptions" onClick={(e) => handleNav(e, '/subscriptions')} className="inline-flex min-h-11 items-center gap-2 px-5 py-3 rounded-xl bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#17358F]">View listing plans <ArrowUpRight className="w-4 h-4" aria-hidden="true" /></a>
           <WhatsAppEnquiryLink intent="listing" />
-          <a href="/contact" onClick={(e) => handleNav(e, '/contact')} className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-300 text-sm font-semibold text-[#1E40AF]">Other enquiries <ArrowUpRight className="w-4 h-4" aria-hidden="true" /></a>
+          <a href="/contact" onClick={(e) => handleNav(e, '/contact')} className="inline-flex min-h-11 items-center gap-2 px-5 py-3 rounded-xl border border-slate-300 text-sm font-semibold text-[#1E40AF]">Other enquiries <ArrowUpRight className="w-4 h-4" aria-hidden="true" /></a>
         </div>
       </section>
     </main>

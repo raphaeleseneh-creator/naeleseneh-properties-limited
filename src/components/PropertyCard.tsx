@@ -117,7 +117,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             <a
               href={detailHref}
               onClick={handleClick}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#17358F] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex min-h-11 items-center gap-2 px-4 py-2 rounded-full bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#17358F] transition-colors whitespace-nowrap shrink-0"
             >
               <span>View Property</span>
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -203,7 +203,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           <a
             href={detailHref}
             onClick={handleClick}
-            className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-slate-200 text-slate-700 group-hover:border-[#1E40AF] group-hover:bg-[#1E40AF] group-hover:text-white transition-colors shrink-0"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-slate-200 text-slate-700 group-hover:border-[#1E40AF] group-hover:bg-[#1E40AF] group-hover:text-white transition-colors shrink-0"
             aria-label={`Open ${listing.title}`}
           >
             <ArrowUpRight className="w-4 h-4" aria-hidden="true" />

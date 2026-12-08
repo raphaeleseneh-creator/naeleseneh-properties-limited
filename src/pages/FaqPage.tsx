@@ -35,7 +35,7 @@ export const FaqPage: React.FC = () => {
     <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
       <div className="max-w-2xl">
         <p className="text-xs font-semibold tracking-wider text-[#1E40AF] uppercase">
-          FAQ · Provisional Guidance
+          Help &amp; Guidance
         </p>
         <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
           Frequently Asked Questions
@@ -59,7 +59,7 @@ export const FaqPage: React.FC = () => {
               type="button"
               onClick={() => setSelectedTopic(topic)}
               aria-pressed={active}
-              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              className={`min-h-11 px-4 py-2 rounded-full text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 active
                   ? 'bg-[#1E40AF] text-white'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900'

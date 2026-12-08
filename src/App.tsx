@@ -2,6 +2,8 @@ import React, { lazy, Suspense } from 'react';
 import { PortalLoading } from './components/PortalLoading';
 import { SiteFooter } from './components/SiteFooter';
 import { SiteHeader } from './components/SiteHeader';
+import { PageSkeleton } from './components/Skeletons';
+import { WhatsAppEnquiryLink } from './components/WhatsAppEnquiryLink';
 import { AppStateProvider, useAppState } from './context/AppStateContext';
 const AboutPage = lazy(() => import('./pages/AboutPage').then((module) => ({ default: module.AboutPage })));
 const ContactPage = lazy(() => import('./pages/ContactPage').then((module) => ({ default: module.ContactPage })));
@@ -83,11 +85,27 @@ const AppRouterView: React.FC = () => {
     );
   }
 
+  const isPropertyDetail = normalizedPath.startsWith('/properties/');
+  // These pages already put their own WhatsApp buttons in front of the visitor.
+  const hasOwnWhatsApp = isPropertyDetail || normalizedPath === '/contact' || normalizedPath === '/subscriptions';
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-[#1E40AF] focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:text-white"
+      >
+        Skip to main content
+      </a>
       {!isHome && <SiteHeader variant="standard" />}
-      <div className="flex-1">{pageContent}</div>
+      {/* The home page marks its own target, below the menu inside the hero. */}
+      <div className="flex-1" id={isHome ? undefined : 'main-content'} tabIndex={isHome ? undefined : -1}>
+        <Suspense fallback={<PageSkeleton />}>{pageContent}</Suspense>
+      </div>
       <SiteFooter />
+      {/* Room so the fixed bar and button never cover the last footer links. */}
+      <div className={`bg-slate-950 ${isPropertyDetail ? 'h-24 lg:h-0' : hasOwnWhatsApp ? 'h-0' : 'h-16 lg:h-0'}`} aria-hidden="true" />
+      {!hasOwnWhatsApp && <WhatsAppEnquiryLink variant="floating" />}
     </div>
   );
 };
@@ -95,7 +113,7 @@ const AppRouterView: React.FC = () => {
 export default function App() {
   return (
     <AppStateProvider>
-      <Suspense fallback={<PortalLoading message="Loading?" />}><AppRouterView /></Suspense>
+      <Suspense fallback={<PortalLoading message="Loading…" />}><AppRouterView /></Suspense>
     </AppStateProvider>
   );
 }

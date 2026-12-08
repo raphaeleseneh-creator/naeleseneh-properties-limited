@@ -18,6 +18,15 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ variant = 'standard' }) 
     setMobileMenuOpen(false);
   }, [pathname, search]);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [mobileMenuOpen]);
+
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
@@ -86,7 +95,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ variant = 'standard' }) 
               <a
                 href="/account"
                 onClick={(e) => handleLinkClick(e, '/account')}
-                className="hidden lg:inline-flex whitespace-nowrap text-sm font-semibold text-slate-700 hover:text-[#1E40AF]"
+                className="hidden lg:inline-flex min-h-11 items-center whitespace-nowrap text-sm font-semibold text-slate-700 hover:text-[#1E40AF]"
               >
                 {isAuthenticated ? 'My account' : 'Sign in'}
               </a>

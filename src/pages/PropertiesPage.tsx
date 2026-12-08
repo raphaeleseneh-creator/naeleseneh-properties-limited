@@ -1,6 +1,8 @@
-import React, { useEffect, useId, useMemo } from 'react';
+import React, { useEffect, useId, useMemo, useState } from 'react';
 import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { PropertyCard } from '../components/PropertyCard';
+import { PropertyGridSkeleton } from '../components/Skeletons';
+import { WhatsAppEnquiryLink } from '../components/WhatsAppEnquiryLink';
 import { useAppState } from '../context/AppStateContext';
 import type {
   AvailabilityStatus,
@@ -15,11 +17,14 @@ import {
   buildFilterSearchParams,
   filterProperties,
   parseFilterParams,
+  priceBandsFor,
 } from '../utils/propertyFilters';
 
 export const PropertiesPage: React.FC = () => {
-  const { listings, search, navigate, setPageMeta } = useAppState();
+  const { listings, listingsLoading, search, navigate, setPageMeta } = useAppState();
   const baseId = useId();
+  // Phones start with the filters folded away, so results are near the top.
+  const [showFilters, setShowFilters] = useState(false);
 
   const filters = useMemo(() => parseFilterParams(search), [search]);
 
@@ -45,11 +50,12 @@ export const PropertiesPage: React.FC = () => {
   const updateFilters = (patch: Partial<PropertyFilters>) => {
     const next: PropertyFilters = { ...filters, ...patch };
     const qs = buildFilterSearchParams(next);
-    navigate(`/properties${qs}`, { scrollTop: false });
+    // Replace, so that Back leaves the page instead of undoing one keystroke.
+    navigate(`/properties${qs}`, { replace: true, scrollTop: false });
   };
 
   const resetAllFilters = () => {
-    navigate('/properties', { scrollTop: false });
+    navigate('/properties', { replace: true, scrollTop: false });
   };
 
   const publishedCount = useMemo(
@@ -78,6 +84,14 @@ export const PropertiesPage: React.FC = () => {
     filters.priceBand !== 'all' ||
     filters.availability !== 'all';
 
+  const foldedFilterCount = [
+    filters.transaction,
+    filters.category,
+    filters.location,
+    filters.priceBand,
+    filters.availability,
+  ].filter((value) => value !== 'all').length;
+
   const activeEntryKey =
     filters.category === 'land' && filters.transaction === 'all'
       ? 'land'
@@ -101,13 +115,13 @@ export const PropertiesPage: React.FC = () => {
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
       <div className="max-w-3xl">
         <p className="text-xs font-semibold tracking-wider text-[#1E40AF] uppercase">
-          Verified Property Directory
+          Property Directory
         </p>
         <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
           Browse Properties &amp; Land
         </h1>
         <p className="mt-3 text-base text-slate-600 leading-relaxed">
-          Filter by transaction type, property category, location, price range, and availability. Land listings remain independently filterable across Sale, Rent, and Lease.
+          Land, homes and commercial space for sale, rent and lease.
         </p>
       </div>
 
@@ -133,7 +147,7 @@ export const PropertiesPage: React.FC = () => {
               type="button"
               onClick={() => selectEntryPoint(tab.key)}
               aria-pressed={isActive}
-              className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-11 px-4 py-2 rounded-full text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 isActive
                   ? 'bg-[#1E40AF] text-white'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900'
@@ -174,6 +188,23 @@ export const PropertiesPage: React.FC = () => {
             </div>
           </div>
 
+          <button
+            type="button"
+            onClick={() => setShowFilters((open) => !open)}
+            aria-expanded={showFilters}
+            aria-controls={`${baseId}-filters`}
+            className="sm:hidden inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 cursor-pointer"
+          >
+            <SlidersHorizontal className="w-4 h-4 text-[#1E40AF]" aria-hidden="true" />
+            {showFilters ? 'Hide filters' : 'More filters'}
+            {foldedFilterCount > 0 && (
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#1E40AF] px-1.5 text-xs text-white">
+                {foldedFilterCount}
+              </span>
+            )}
+          </button>
+
+          <div id={`${baseId}-filters`} className={showFilters ? 'contents' : 'hidden sm:contents'}>
           <div className="lg:col-span-2">
             <label
               htmlFor={`${baseId}-transaction`}
@@ -254,10 +285,11 @@ export const PropertiesPage: React.FC = () => {
               className="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:border-[#1E40AF] focus:outline-none"
             >
               <option value="all">Any Price</option>
-              <option value="under-50m">Under ₦50M</option>
-              <option value="50m-150m">₦50M – ₦150M</option>
-              <option value="150m-500m">₦150M – ₦500M</option>
-              <option value="above-500m">Above ₦500M</option>
+              {priceBandsFor(filters.transaction).map((band) => (
+                <option key={band.value} value={band.value}>
+                  {band.label}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -286,13 +318,17 @@ export const PropertiesPage: React.FC = () => {
               <option value="Leased">Leased</option>
             </select>
           </div>
+          </div>
         </div>
 
         <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 text-sm text-slate-600">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900 tabular-nums">
-              <SlidersHorizontal className="w-4 h-4 text-[#1E40AF]" aria-hidden="true" />
-              Showing {filteredListings.length} of {publishedCount} published listings
+            <span role="status" className="font-semibold text-slate-900 tabular-nums">
+              {listingsLoading
+                ? 'Loading properties…'
+                : publishedCount === 0
+                  ? 'No properties listed yet'
+                  : `Showing ${filteredListings.length} of ${publishedCount} ${publishedCount === 1 ? 'property' : 'properties'}`}
             </span>
           </div>
 
@@ -305,7 +341,7 @@ export const PropertiesPage: React.FC = () => {
                 id={`${baseId}-sort`}
                 value={filters.sort}
                 onChange={(e) => updateFilters({ sort: e.target.value as DirectorySort })}
-                className="h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:border-[#1E40AF] focus:outline-none"
+                className="h-11 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:border-[#1E40AF] focus:outline-none"
               >
                 <option value="featured">Featured First</option>
                 <option value="newest">Recently Updated</option>
@@ -318,7 +354,7 @@ export const PropertiesPage: React.FC = () => {
               <button
                 type="button"
                 onClick={resetAllFilters}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:border-[#1E40AF] hover:text-[#1E40AF] transition-colors cursor-pointer"
+                className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:border-[#1E40AF] hover:text-[#1E40AF] transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Reset filters</span>
@@ -328,8 +364,10 @@ export const PropertiesPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Results Grid or Helpful Empty State */}
-      {filteredListings.length > 0 ? (
+      {/* Results, loading placeholders, or a way forward when there is nothing */}
+      {listingsLoading ? (
+        <PropertyGridSkeleton count={6} className="mt-8" />
+      ) : filteredListings.length > 0 ? (
         <div
           data-testid="directory-grid"
           className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
@@ -339,28 +377,32 @@ export const PropertiesPage: React.FC = () => {
           ))}
         </div>
       ) : (
-        <div className="mt-10 border border-slate-200 bg-slate-50/70 rounded-2xl p-10 text-center max-w-2xl mx-auto">
+        <div className="mt-8 border border-slate-200 bg-slate-50/70 rounded-2xl p-6 sm:p-10 text-center max-w-2xl mx-auto">
           <h2 className="text-xl font-bold text-slate-900">
-            No listings match your current filters
+            {publishedCount === 0 ? 'New properties are coming soon' : 'No properties match these filters'}
           </h2>
           <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-            Try clearing one or more filters—or reset all filters to view every published sample listing across Sale, Rent, Lease, and Landed Properties.
+            Tell us the location, budget and type of property you want, and our team will help you find it.
           </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={resetAllFilters}
-              className="px-5 py-2.5 rounded-full bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#17358F] transition-colors cursor-pointer"
-            >
-              Reset all filters
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/contact')}
-              className="px-5 py-2.5 rounded-full border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:border-[#1E40AF] hover:text-[#1E40AF] transition-colors cursor-pointer"
-            >
-              Request Custom Sourcing
-            </button>
+          <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+            <WhatsAppEnquiryLink sourcePage="/properties">Ask on WhatsApp</WhatsAppEnquiryLink>
+            {hasActiveFilters ? (
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="min-h-11 px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:border-[#1E40AF] hover:text-[#1E40AF] transition-colors cursor-pointer"
+              >
+                Reset all filters
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => navigate('/contact')}
+                className="min-h-11 px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:border-[#1E40AF] hover:text-[#1E40AF] transition-colors cursor-pointer"
+              >
+                Send an enquiry
+              </button>
+            )}
           </div>
         </div>
       )}

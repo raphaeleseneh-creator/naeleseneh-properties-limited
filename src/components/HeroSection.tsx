@@ -160,7 +160,7 @@ export const HeroSection: React.FC = () => {
 
           {/* Hero left-aligned editorial headline & primary CTA */}
           <div className="relative z-10 flex-1 flex items-start lg:items-center px-5 pt-8 pb-12 sm:px-10 sm:pt-12 lg:px-16 lg:pt-4 lg:pb-14">
-            <div className="max-w-xl">
+            <div className="max-w-xl" id="main-content" tabIndex={-1}>
               <div className="flex items-center gap-3 text-xs font-semibold tracking-[0.16em] text-slate-600 uppercase mb-4">
                 <span>Philo Eseneh &amp; Co</span>
                 <span className="h-px w-12 bg-slate-400/80" aria-hidden="true" />

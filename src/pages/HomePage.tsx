@@ -3,10 +3,12 @@ import { ArrowRight, ArrowUpRight, Building2, KeyRound, Landmark } from 'lucide-
 import { HeroSection } from '../components/HeroSection';
 import { PropertyCard } from '../components/PropertyCard';
 import { QuickSearchBar } from '../components/QuickSearchBar';
+import { PropertyGridSkeleton } from '../components/Skeletons';
+import { WhatsAppEnquiryLink } from '../components/WhatsAppEnquiryLink';
 import { useAppState } from '../context/AppStateContext';
 
 export const HomePage: React.FC = () => {
-  const { listings, siteConfig, navigate, setPageMeta } = useAppState();
+  const { listings, listingsLoading, siteConfig, navigate, setPageMeta } = useAppState();
 
   useEffect(() => {
     setPageMeta({
@@ -27,8 +29,7 @@ export const HomePage: React.FC = () => {
 
   const recentListings = useMemo(() => {
     const featuredIds = new Set(featuredListings.map((f) => f.id));
-    const remaining = publishedListings.filter((item) => !featuredIds.has(item.id));
-    return (remaining.length >= 3 ? remaining : publishedListings).slice(0, 3);
+    return publishedListings.filter((item) => !featuredIds.has(item.id)).slice(0, 3);
   }, [featuredListings, publishedListings]);
 
   const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, to: string) => {
@@ -47,7 +48,7 @@ export const HomePage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <p className="text-xs font-semibold tracking-wider text-[#1E40AF] uppercase">
-              Featured Selection · Sample Preview
+              Featured Selection
             </p>
             <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
               Highlighted Land &amp; Residences
@@ -56,14 +57,16 @@ export const HomePage: React.FC = () => {
           <a
             href="/properties"
             onClick={(e) => handleNav(e, '/properties')}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E40AF] hover:text-[#17358F] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#1E40AF] hover:text-[#17358F] transition-colors whitespace-nowrap shrink-0"
           >
             <span>Browse all properties</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </a>
         </div>
 
-        {featuredListings.length > 0 ? (
+        {listingsLoading ? (
+          <PropertyGridSkeleton />
+        ) : featuredListings.length > 0 ? (
           <div className="space-y-6">
             <PropertyCard listing={featuredListings[0]} featuredLayout priority />
             {featuredListings.length > 1 && (
@@ -75,8 +78,21 @@ export const HomePage: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className="border border-slate-200 rounded-2xl p-8 text-center text-slate-600">
-            No featured properties are currently published in this session.
+          <div className="border border-slate-200 bg-slate-50/70 rounded-2xl p-6 sm:p-10 text-center">
+            <h3 className="text-lg font-bold text-slate-900">New properties are coming soon</h3>
+            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+              Tell us the location and budget you have in mind, and our team will help you find a property.
+            </p>
+            <div className="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+              <WhatsAppEnquiryLink sourcePage="/">Ask on WhatsApp</WhatsAppEnquiryLink>
+              <a
+                href="/contact"
+                onClick={(e) => handleNav(e, '/contact')}
+                className="inline-flex min-h-11 items-center justify-center px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:border-[#1E40AF] hover:text-[#1E40AF] transition-colors"
+              >
+                Send an enquiry
+              </a>
+            </div>
           </div>
         )}
       </section>
@@ -99,7 +115,7 @@ export const HomePage: React.FC = () => {
                 <a
                   href="/about"
                   onClick={(e) => handleNav(e, '/about')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors"
+                  className="inline-flex min-h-11 items-center gap-2 px-5 py-2.5 rounded-full bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors"
                 >
                   <span>About Our Company</span>
                   <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -107,7 +123,7 @@ export const HomePage: React.FC = () => {
                 <a
                   href="/services"
                   onClick={(e) => handleNav(e, '/services')}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E40AF] hover:text-[#17358F] transition-colors"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#1E40AF] hover:text-[#17358F] transition-colors"
                 >
                   <span>Explore Our Services</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -131,7 +147,7 @@ export const HomePage: React.FC = () => {
                 <a
                   href="/properties?transaction=sale"
                   onClick={(e) => handleNav(e, '/properties?transaction=sale')}
-                  className="text-xs font-semibold text-[#1E40AF] hover:underline"
+                  className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-[#1E40AF] hover:underline"
                 >
                   View Sale Listings →
                 </a>
@@ -152,7 +168,7 @@ export const HomePage: React.FC = () => {
                 <a
                   href="/properties?transaction=rent"
                   onClick={(e) => handleNav(e, '/properties?transaction=rent')}
-                  className="text-xs font-semibold text-[#1E40AF] hover:underline"
+                  className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-[#1E40AF] hover:underline"
                 >
                   View Rental Listings →
                 </a>
@@ -173,7 +189,7 @@ export const HomePage: React.FC = () => {
                 <a
                   href="/properties?transaction=lease"
                   onClick={(e) => handleNav(e, '/properties?transaction=lease')}
-                  className="text-xs font-semibold text-[#1E40AF] hover:underline"
+                  className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-[#1E40AF] hover:underline"
                 >
                   View Lease Listings →
                 </a>
@@ -183,12 +199,13 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Recent Listings */}
+      {/* Recent Listings: only when there is more than the featured selection */}
+      {recentListings.length > 0 ? (
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <p className="text-xs font-semibold tracking-wider text-[#1E40AF] uppercase">
-              Directory Preview · Sample Entries
+              Latest Additions
             </p>
             <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
               Recent Listings Across Sale, Rent &amp; Lease
@@ -198,14 +215,14 @@ export const HomePage: React.FC = () => {
             <a
               href="/properties?category=land"
               onClick={(e) => handleNav(e, '/properties?category=land')}
-              className="px-4 py-2 rounded-full border border-slate-300 text-xs font-semibold text-slate-700 hover:border-[#1E40AF] hover:text-[#1E40AF] transition-colors"
+              className="inline-flex min-h-11 items-center px-4 py-2 rounded-full border border-slate-300 text-xs font-semibold text-slate-700 hover:border-[#1E40AF] hover:text-[#1E40AF] transition-colors"
             >
               Landed Properties
             </a>
             <a
               href="/properties"
               onClick={(e) => handleNav(e, '/properties')}
-              className="px-4 py-2 rounded-full bg-[#EFF6FF] text-xs font-semibold text-[#1E40AF] hover:bg-blue-100 transition-colors"
+              className="inline-flex min-h-11 items-center px-4 py-2 rounded-full bg-[#EFF6FF] text-xs font-semibold text-[#1E40AF] hover:bg-blue-100 transition-colors"
             >
               All Directory Listings
             </a>
@@ -218,6 +235,9 @@ export const HomePage: React.FC = () => {
           ))}
         </div>
       </section>
+      ) : (
+        <div className="h-12 sm:h-16" />
+      )}
 
       {/* Approved Testimonials (Only displayed when approved copy is supplied) */}
       {siteConfig.testimonials.approvedItems.length > 0 && (

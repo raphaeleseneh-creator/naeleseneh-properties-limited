@@ -70,12 +70,12 @@ export const NewsPage: React.FC<NewsPageProps> = ({ slug }) => {
         <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
           <h1 className="text-2xl font-bold text-slate-900">Article Not Found</h1>
           <p className="mt-2 text-slate-600">
-            This article may be unpublished or unavailable in the current session.
+            This article is no longer available.
           </p>
           <button
             type="button"
             onClick={() => navigate('/news')}
-            className="mt-6 px-5 py-2.5 rounded-full bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#17358F] cursor-pointer"
+            className="mt-6 min-h-11 px-5 py-2.5 rounded-full bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#17358F] cursor-pointer"
           >
             Back to News &amp; Insights
           </button>
@@ -88,7 +88,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({ slug }) => {
         <button
           type="button"
           onClick={() => navigate('/news')}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-[#1E40AF] transition-colors mb-6 cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-700 hover:text-[#1E40AF] transition-colors mb-4 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Back to News &amp; Insights</span>
@@ -143,7 +143,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({ slug }) => {
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-12">
       <div className="max-w-3xl">
         <p className="text-xs font-semibold tracking-wider text-[#1E40AF] uppercase">
-          News &amp; Insights · Sample Editorial Articles
+          News &amp; Insights
         </p>
         <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
           Property Updates &amp; Market Guides
@@ -162,7 +162,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({ slug }) => {
               type="button"
               onClick={() => setActiveCategory(cat)}
               aria-pressed={active}
-              className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              className={`min-h-11 px-4 py-2 rounded-full text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 active
                   ? 'bg-[#1E40AF] text-white'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900'
@@ -217,7 +217,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({ slug }) => {
                   <a
                     href={href}
                     onClick={(e) => handleNav(e, href)}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E40AF] hover:underline"
+                    className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-[#1E40AF] hover:underline"
                   >
                     <span>Read Article</span>
                     <ArrowUpRight className="w-4 h-4" aria-hidden="true" />

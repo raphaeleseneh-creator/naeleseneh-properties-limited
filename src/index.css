@@ -37,3 +37,20 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+/* Taps respond at once, without waiting to see whether it is a double tap. */
+a,
+button,
+select,
+summary {
+  touch-action: manipulation;
+}
+
+/* iPhones zoom the page when a focused field's text is under 16px. */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

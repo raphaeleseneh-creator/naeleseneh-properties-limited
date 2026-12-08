@@ -418,18 +418,17 @@ export const SAMPLE_ARTICLES: NewsArticle[] = [
     excerpt:
       'A practical checklist covering survey plan verification, title documentation, and physical site inspections prior to commitment.',
     content: [
-      'Sample Article — Acquiring landed property begins long before signing a deed of assignment. Buyers and corporate investors benefit from confirming the physical survey coordinates against official registry records to verify that the parcel is free from encumbrances or government acquisition.',
+      'Acquiring landed property begins long before signing a deed of assignment. Buyers and corporate investors benefit from confirming the physical survey coordinates against official registry records to verify that the parcel is free from encumbrances or government acquisition.',
       'During a guided physical inspection, pay close attention to elevation, surrounding drainage channels, road setback allowances, and existing perimeter beacons. At Naeleseneh Properties Limited (Philo Eseneh & Co), we encourage prospective buyers to conduct independent legal searches alongside physical inspections.',
-      'This placeholder editorial guide is prepared for preview purposes and can be updated or replaced with client-approved articles through the Staff Dashboard or data configuration.',
     ],
     category: 'Investment Tips',
     publishedAt: '2026-11-04',
     readTime: '4 min read',
-    author: 'Naeleseneh Editorial Desk (Sample)',
+    author: 'Naeleseneh Editorial Desk',
     coverUrl: MEDIA_ASSETS.landedEstatePlot,
     coverAlt: 'Cleared serviced estate land parcel with paved road',
     published: true,
-    isSample: true,
+    isSample: false,
   },
   {
     id: 'art-2',
@@ -438,18 +437,17 @@ export const SAMPLE_ARTICLES: NewsArticle[] = [
     excerpt:
       'How businesses weigh annual tenancy flexibility against multi-year commercial lease stability for offices and land.',
     content: [
-      'Sample Article — Whether securing an office floor or leasing commercial acreage, the distinction between short-term annual rentals and structured multi-year leases shapes capital planning and fit-out investments.',
+      'Whether securing an office floor or leasing commercial acreage, the distinction between short-term annual rentals and structured multi-year leases shapes capital planning and fit-out investments.',
       'Annual rentals offer agility for teams testing new markets, while multi-year leases allow tenants to amortize custom interior fit-outs and secure predictable occupancy terms. Clarifying maintenance responsibilities, renewal options, and escalation clauses upfront prevents friction later.',
-      'Replace this sample article with company-approved market insights before public launch.',
     ],
     category: 'Industry News',
     publishedAt: '2026-10-27',
     readTime: '3 min read',
-    author: 'Naeleseneh Editorial Desk (Sample)',
+    author: 'Naeleseneh Editorial Desk',
     coverUrl: MEDIA_ASSETS.commercialTower,
     coverAlt: 'Modern commercial office plaza in warm afternoon light',
     published: true,
-    isSample: true,
+    isSample: false,
   },
   {
     id: 'art-3',
@@ -458,18 +456,17 @@ export const SAMPLE_ARTICLES: NewsArticle[] = [
     excerpt:
       'From utility reliability and service charges to neighbourhood access, here is how to get the most from every site visit.',
     content: [
-      'Sample Article — Photographs introduce a property, but an in-person inspection reveals natural light patterns, acoustic privacy, access road conditions, and build quality.',
+      'Photographs introduce a property, but an in-person inspection reveals natural light patterns, acoustic privacy, access road conditions, and build quality.',
       'When you submit an inspection request through our website, a member of our team follows up to coordinate a convenient appointment and ensure relevant documentation summaries are ready for review on site.',
-      'This sample update illustrates the News & Insights article layout and can be edited in the Staff Portal preview.',
     ],
     category: 'Property Updates',
     publishedAt: '2026-10-19',
     readTime: '3 min read',
-    author: 'Naeleseneh Editorial Desk (Sample)',
+    author: 'Naeleseneh Editorial Desk',
     coverUrl: MEDIA_ASSETS.detachedDuplex,
     coverAlt: 'Contemporary residential duplex with landscaped garden',
     published: true,
-    isSample: true,
+    isSample: false,
   },
 ];
 
@@ -479,48 +476,48 @@ export const SAMPLE_FAQS: FaqItem[] = [
     topic: 'Purchases',
     question: 'What types of properties does Naeleseneh Properties Limited offer for sale?',
     answer:
-      'Provisional answer: We facilitate the purchase and sale of residential homes, commercial buildings, and landed properties—including serviced estate plots and development parcels. Filter by Sale or Landed Properties in our directory to review current sample listings.',
-    isProvisional: true,
+      'We facilitate the purchase and sale of residential homes, commercial buildings, and landed properties—including serviced estate plots and development parcels. Filter by Sale or Landed Properties in our directory to review current listings.',
+    isProvisional: false,
   },
   {
     id: 'faq-2',
     topic: 'Purchases',
     question: 'Can I verify title documentation before committing to a purchase?',
     answer:
-      'Provisional answer: Yes. Summary title details are shown on each property page, and our staff coordinate access for independent legal due diligence and survey verification prior to any formal purchase agreement.',
-    isProvisional: true,
+      'Yes. Summary title details are shown on each property page, and our staff coordinate access for independent legal due diligence and survey verification prior to any formal purchase agreement.',
+    isProvisional: false,
   },
   {
     id: 'faq-3',
     topic: 'Rentals',
     question: 'How do rental enquiries and tenancy terms work?',
     answer:
-      'Provisional answer: Rental listings display the annual or periodic rental rate and availability status. Submit an enquiry on the listing page and our team will share applicable tenancy requirements, service charge breakdowns, and inspection availability.',
-    isProvisional: true,
+      'Rental listings display the annual or periodic rental rate and availability status. Submit an enquiry on the listing page and our team will share applicable tenancy requirements, service charge breakdowns, and inspection availability.',
+    isProvisional: false,
   },
   {
     id: 'faq-4',
     topic: 'Leasing',
     question: 'What is the difference between Rent and Lease on your directory?',
     answer:
-      'Provisional answer: Rent typically covers standard residential or commercial tenancies renewed annually, whereas Lease highlights structured multi-year commercial space or long-term landed property ground-lease arrangements.',
-    isProvisional: true,
+      'Rent typically covers standard residential or commercial tenancies renewed annually, whereas Lease highlights structured multi-year commercial space or long-term landed property ground-lease arrangements.',
+    isProvisional: false,
   },
   {
     id: 'faq-5',
     topic: 'Inspections',
     question: 'How are property inspections scheduled?',
     answer:
-      'Provisional answer: Select "Schedule an Inspection" on any property detail page and submit your preferred contact details and timeframe. Live self-service calendar booking is not automated online—a staff representative will follow up directly to confirm the inspection appointment.',
-    isProvisional: true,
+      'Select "Schedule an Inspection" on any property detail page and submit your preferred contact details and timeframe. Live self-service calendar booking is not automated online—a staff representative will follow up directly to confirm the inspection appointment.',
+    isProvisional: false,
   },
   {
     id: 'faq-6',
     topic: 'Company Services',
     question: 'Can landlords or property owners list properties with Philo Eseneh & Co?',
     answer:
-      'Provisional answer: Yes. Landlords, developers, and landowners seeking to sell, rent, or lease vetted properties can reach out through our Contact Us page so our team can arrange an initial property assessment.',
-    isProvisional: true,
+      'Yes. Landlords, developers, and landowners seeking to sell, rent, or lease vetted properties can reach out through our Contact Us page so our team can arrange an initial property assessment.',
+    isProvisional: false,
   },
 ];
 

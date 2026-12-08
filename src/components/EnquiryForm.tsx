@@ -52,6 +52,9 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
     const validationErrors = validateContactForm({ name, email, phone, message });
     setErrors(validationErrors);
     setSendError(null);
+    // Take the visitor straight to the first thing that needs fixing.
+    const firstInvalid = (['name', 'phone', 'email', 'message'] as const).find((field) => validationErrors[field]);
+    if (firstInvalid) document.getElementById(`${baseId}-${firstInvalid}`)?.focus();
     if (Object.keys(validationErrors).length > 0 || sending) {
       return;
     }
@@ -93,7 +96,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
       {onModeChange && (
         <div
           className="inline-flex flex-wrap gap-1 p-1 bg-slate-100 rounded-xl mb-6"
-          role="tablist"
+          role="group"
           aria-label="Enquiry type"
         >
           {(['Property Enquiry', 'Inspection Request'] as EnquiryFormMode[]).map((tab) => {
@@ -102,10 +105,9 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               <button
                 key={tab}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-pressed={active}
                 onClick={() => onModeChange(tab)}
-                className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                className={`min-h-11 px-3.5 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-[#1E40AF] text-white'
                     : 'text-slate-600 hover:text-slate-900'
@@ -118,19 +120,10 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
         </div>
       )}
 
-      <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4">
-        <h3 className="font-bold text-slate-900">Prefer a quick WhatsApp chat?</h3>
-        <p className="mt-1 mb-3 text-sm text-slate-600">{listing ? 'The property link and details are included automatically. No form required.' : 'Chat directly with our office. No form required.'} Review the message in WhatsApp, then tap Send.</p>
-        <WhatsAppEnquiryLink listing={listing} intent={mode === 'Inspection Request' ? 'inspection' : listing || propertyRef ? 'property' : 'general'}
-          details={{ name, email, phone, message, preferredWindow, propertyRef, propertyTitle }} sourcePage={sourcePage} className="w-full">
-          {mode === 'Inspection Request' ? 'Request inspection on WhatsApp' : 'Enquire on WhatsApp'}
-        </WhatsAppEnquiryLink>
-      </div>
-
       <div className="mb-5 flex items-start gap-2.5 rounded-xl bg-[#EFF6FF] border border-blue-200/70 p-3.5 text-xs sm:text-sm text-slate-700">
         <Mail className="w-4 h-4 text-[#1E40AF] shrink-0 mt-0.5" aria-hidden="true" />
         <div>
-          <p className="font-semibold text-slate-900">Or send an enquiry through the website</p>
+          <p className="font-semibold text-slate-900">Send us your enquiry</p>
           <p className="mt-0.5 text-slate-600">
             Our team receives your message immediately and will contact you by phone or email.
             {siteConfig.contact.emailDisplay && ` You can also write to ${siteConfig.contact.emailDisplay}.`}
@@ -140,7 +133,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
 
       {mode === 'Inspection Request' && (
         <p className="mb-5 text-sm text-slate-700 leading-relaxed">
-          Online self-service scheduling is not automated. Submit your preferred timeframe below and a member of our staff will follow up directly to confirm your inspection date and time.
+          Choose the time that suits you. We will contact you to confirm the inspection date and time.
         </p>
       )}
 
@@ -173,7 +166,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               <button
                 type="button"
                 onClick={() => setSubmittedRef(null)}
-                className="mt-4 inline-flex items-center px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:border-[#1E40AF] hover:text-[#1E40AF] transition-colors"
+                className="mt-4 inline-flex min-h-11 items-center px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:border-[#1E40AF] hover:text-[#1E40AF] transition-colors"
               >
                 Send another enquiry
               </button>
@@ -199,9 +192,10 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               <input
                 id={`${baseId}-name`}
                 type="text"
+                autoComplete="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Sample Client"
+                placeholder="e.g. Ada Okafor"
                 aria-invalid={Boolean(errors.name)}
                 aria-describedby={errors.name ? `${baseId}-name-err` : undefined}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1E40AF] focus:outline-none"
@@ -223,6 +217,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               <input
                 id={`${baseId}-phone`}
                 type="tel"
+                autoComplete="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="e.g. +234 800 000 0000"
@@ -248,9 +243,10 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
             <input
               id={`${baseId}-email`}
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="sample@example.com"
+              placeholder="you@example.com"
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? `${baseId}-email-err` : undefined}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1E40AF] focus:outline-none"
@@ -337,6 +333,15 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
           </button>
         </form>
       )}
+
+      <div className="mt-6 border-t border-slate-200 pt-5">
+        <h3 className="font-bold text-slate-900">Prefer WhatsApp?</h3>
+        <p className="mt-1 mb-3 text-sm text-slate-600">{listing ? 'The property link and details are added for you.' : 'Chat directly with our office.'} No form needed: check the message, then tap Send.</p>
+        <WhatsAppEnquiryLink listing={listing} intent={mode === 'Inspection Request' ? 'inspection' : listing || propertyRef ? 'property' : 'general'}
+          details={{ name, email, phone, message, preferredWindow, propertyRef, propertyTitle }} sourcePage={sourcePage} className="w-full">
+          {mode === 'Inspection Request' ? 'Request inspection on WhatsApp' : 'Enquire on WhatsApp'}
+        </WhatsAppEnquiryLink>
+      </div>
     </div>
   );
 };

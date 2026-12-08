@@ -20,7 +20,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ variant = 'header', invert
   if (logoUrl && !failedUrls.includes(logoUrl)) {
     return (
       <span
-        className={`block shrink-0 ${inverted ? 'rounded-lg bg-white p-2' : 'bg-white'}`}
+        className={`block w-fit shrink-0 ${inverted ? 'rounded-lg bg-white p-2' : 'bg-white'}`}
       >
         <span
           className={`relative block aspect-[4/1] overflow-hidden ${

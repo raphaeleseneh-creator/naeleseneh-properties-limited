@@ -11,6 +11,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { EnquiryForm, type EnquiryFormMode } from '../components/EnquiryForm';
+import { PageSkeleton } from '../components/Skeletons';
 import { SmartImage } from '../components/SmartImage';
 import { WhatsAppEnquiryLink } from '../components/WhatsAppEnquiryLink';
 import { useAppState } from '../context/AppStateContext';
@@ -22,7 +23,7 @@ interface PropertyDetailPageProps {
 }
 
 export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) => {
-  const { listings, navigate, setPageMeta } = useAppState();
+  const { listings, listingsLoading, navigate, setPageMeta } = useAppState();
   const formSectionRef = useRef<HTMLElement | null>(null);
 
   const listing = useMemo(
@@ -32,7 +33,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
 
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [formMode, setFormMode] = useState<EnquiryFormMode>('Property Enquiry');
-  const [copiedShareLink, setCopiedShareLink] = useState(false);
+  const [shareStatus, setShareStatus] = useState<'copied' | 'failed' | null>(null);
 
   useEffect(() => {
     setActivePhotoIndex(0);
@@ -48,28 +49,34 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
         category: listing.category,
         sourcePage: `/properties/${listing.slug}`,
       });
-    } else {
+    } else if (!listingsLoading) {
       setPageMeta({
         title: 'Property Not Found | Naeleseneh Properties Limited',
         description: 'The requested property listing could not be found.',
       });
     }
-  }, [listing, setPageMeta]);
+  }, [listing, listingsLoading, setPageMeta]);
+
+  // Shared links open here first, so wait for the listings before saying "not found".
+  if (!listing && listingsLoading) return <PageSkeleton />;
 
   if (!listing) {
     return (
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Property Listing Not Found</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">This property is no longer listed</h1>
         <p className="mt-3 text-slate-600">
-          This listing may have been removed or its URL may have changed in the current session.
+          It may have been sold, let or removed. Browse the current properties or ask our team about it.
         </p>
-        <button
-          type="button"
-          onClick={() => navigate('/properties')}
-          className="mt-6 px-6 py-3 rounded-full bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#17358F] transition-colors cursor-pointer"
-        >
-          Return to Property Directory
-        </button>
+        <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('/properties')}
+            className="min-h-11 px-6 py-3 rounded-xl bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#17358F] transition-colors cursor-pointer"
+          >
+            Browse properties
+          </button>
+          <WhatsAppEnquiryLink>Ask on WhatsApp</WhatsAppEnquiryLink>
+        </div>
       </main>
     );
   }
@@ -91,22 +98,34 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
   const openActionForm = (mode: EnquiryFormMode) => {
     setFormMode(mode);
     requestAnimationFrame(() => {
+      formSectionRef.current?.focus({ preventScroll: true });
       formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   };
 
-  const handleCopyShareLink = async () => {
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText(window.location.href);
+  // Phones get their own share sheet (WhatsApp and so on); other devices copy the link.
+  const handleShare = async () => {
+    const url = window.location.href;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: listing.title, url });
+        return;
+      } catch (error) {
+        if ((error as Error).name === 'AbortError') return;
       }
-      setCopiedShareLink(true);
-      setTimeout(() => setCopiedShareLink(false), 2500);
-    } catch {
-      setCopiedShareLink(true);
-      setTimeout(() => setCopiedShareLink(false), 2500);
     }
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareStatus('copied');
+    } catch {
+      setShareStatus('failed');
+    }
+    setTimeout(() => setShareStatus(null), 4000);
   };
+
+  const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    `${listing.location.area}, ${listing.location.city}, ${listing.location.state}, Nigeria`
+  )}`;
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -115,7 +134,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
         <button
           type="button"
           onClick={() => navigate('/properties')}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-[#1E40AF] transition-colors cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-700 hover:text-[#1E40AF] transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Back to Properties</span>
@@ -123,20 +142,21 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
 
         <button
           type="button"
-          onClick={handleCopyShareLink}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-[#1E40AF] hover:text-[#1E40AF] transition-colors cursor-pointer"
+          onClick={handleShare}
+          className="inline-flex min-h-11 items-center gap-2 px-4 py-2 rounded-full border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:border-[#1E40AF] hover:text-[#1E40AF] transition-colors cursor-pointer"
         >
-          {copiedShareLink ? (
-            <>
-              <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
-              <span>Share link copied</span>
-            </>
+          {shareStatus === 'copied' ? (
+            <Check className="w-4 h-4 text-emerald-700" aria-hidden="true" />
           ) : (
-            <>
-              <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Copy shareable URL</span>
-            </>
+            <Share2 className="w-4 h-4" aria-hidden="true" />
           )}
+          <span role="status">
+            {shareStatus === 'copied'
+              ? 'Link copied'
+              : shareStatus === 'failed'
+                ? 'Copy the link from the address bar'
+                : 'Share'}
+          </span>
         </button>
       </div>
 
@@ -159,7 +179,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
                   type="button"
                   onClick={handlePrevPhoto}
                   aria-label="Previous property photo"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 text-slate-900 hover:bg-white shadow-sm inline-flex items-center justify-center transition-colors cursor-pointer"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 text-slate-900 hover:bg-white shadow-sm inline-flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                 </button>
@@ -167,7 +187,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
                   type="button"
                   onClick={handleNextPhoto}
                   aria-label="Next property photo"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 text-slate-900 hover:bg-white shadow-sm inline-flex items-center justify-center transition-colors cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 text-slate-900 hover:bg-white shadow-sm inline-flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" aria-hidden="true" />
                 </button>
@@ -224,7 +244,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
                 href={listing.videoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:border-[#1E40AF] hover:text-[#1E40AF] whitespace-nowrap shrink-0"
+                className="inline-flex min-h-11 items-center px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:border-[#1E40AF] hover:text-[#1E40AF] whitespace-nowrap shrink-0"
               >
                 Open Video
               </a>
@@ -309,9 +329,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
           </div>
 
           <p className="text-xs text-slate-500 leading-relaxed">
-            Selecting <strong>Schedule an Inspection</strong> opens the request form with reference{' '}
-            <span className="font-mono font-semibold text-slate-700">{listing.referenceCode}</span>{' '}
-            pre-filled. A staff representative will follow up to confirm an appointment.
+            Our team will contact you to confirm an inspection date and time.
           </p>
 
           <div>
@@ -420,9 +438,15 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
                 />
               </div>
             ) : (
-              <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/80 p-5 text-sm text-slate-600">
-                Interactive map embed displays here once an approved location coordinate or Google Maps URL is configured for this property.
-              </div>
+              <a
+                href={mapSearchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-[#1E40AF] hover:border-[#1E40AF] transition-colors"
+              >
+                <MapPin className="w-4 h-4" aria-hidden="true" />
+                <span>See the area on Google Maps</span>
+              </a>
             )}
           </section>
         </div>
@@ -432,7 +456,8 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
           ref={formSectionRef}
           id="property-action-form"
           aria-label="Property enquiry and inspection request"
-          className="lg:col-span-5"
+          tabIndex={-1}
+          className="lg:col-span-5 scroll-mt-20 focus:outline-none"
         >
           <EnquiryForm
             listing={listing}
@@ -443,6 +468,27 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
             sourcePage={`/properties/${listing.slug}`}
           />
         </section>
+      </div>
+
+      {/* Phones: price and the two main actions stay within thumb reach */}
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
+        <p className="mb-1.5 truncate text-sm font-extrabold text-slate-900 tabular-nums">
+          {listing.priceDisplay}
+          {listing.priceCadence && (
+            <span className="ml-1.5 text-xs font-medium text-slate-500">{listing.priceCadence}</span>
+          )}
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          <WhatsAppEnquiryLink listing={listing}>WhatsApp</WhatsAppEnquiryLink>
+          <button
+            type="button"
+            onClick={() => openActionForm('Inspection Request')}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#1E40AF] text-sm font-bold text-white hover:bg-[#17358F] transition-colors cursor-pointer"
+          >
+            <CalendarCheck className="w-4 h-4" aria-hidden="true" />
+            <span>Book inspection</span>
+          </button>
+        </div>
       </div>
     </main>
   );

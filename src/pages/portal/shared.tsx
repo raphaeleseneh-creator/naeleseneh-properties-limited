@@ -18,10 +18,10 @@ export const availabilityOptions: Availability[] = ['Available', 'Under Offer', 
 type Tone = 'green' | 'amber' | 'blue' | 'rose' | 'slate' | 'dark' | 'violet';
 
 const toneClasses: Record<Tone, string> = {
-  green: 'bg-emerald-500 text-white',
-  amber: 'bg-amber-500 text-white',
+  green: 'bg-emerald-700 text-white',
+  amber: 'bg-amber-700 text-white',
   blue: 'bg-[#1E40AF] text-white',
-  rose: 'bg-rose-500 text-white',
+  rose: 'bg-rose-700 text-white',
   slate: 'bg-slate-200 text-slate-700',
   dark: 'bg-[#0B1F3A] text-white',
   violet: 'bg-[#5B4BD6] text-white',
@@ -29,7 +29,7 @@ const toneClasses: Record<Tone, string> = {
 
 export function Pill({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   return (
-    <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${toneClasses[tone]}`}>
+    <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold ${toneClasses[tone]}`}>
       {children}
     </span>
   );

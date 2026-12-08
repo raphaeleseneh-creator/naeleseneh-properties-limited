@@ -30,10 +30,7 @@ export const AboutPage: React.FC = () => {
             Trading as {siteConfig.company.tradingName}
           </p>
           <p className="text-base text-slate-600 leading-relaxed">
-            Provisional company profile: Naeleseneh Properties Limited is a real estate company dedicated to buying, selling, renting, and leasing landed, residential, and commercial properties. We support individuals, families, landlords, and corporate investors at every stage of property transactions.
-          </p>
-          <p className="text-sm text-slate-500 leading-relaxed">
-            Note for launch: Replace this provisional background text with client-approved corporate history, leadership bio, and milestone copy in the page data module.
+            Naeleseneh Properties Limited is a real estate company dedicated to buying, selling, renting, and leasing landed, residential, and commercial properties. We support individuals, families, landlords, and corporate investors at every stage of property transactions.
           </p>
           <div className="pt-2 flex flex-wrap gap-3">
             <button
@@ -67,7 +64,7 @@ export const AboutPage: React.FC = () => {
       <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="border border-slate-200 bg-white rounded-2xl p-7 sm:p-8">
           <p className="text-xs font-semibold tracking-wider text-[#1E40AF] uppercase">
-            Our Mission (Provisional)
+            Our Mission
           </p>
           <h2 className="mt-2 text-2xl font-bold text-slate-900">
             Clear Guidance Through Every Property Decision
@@ -79,7 +76,7 @@ export const AboutPage: React.FC = () => {
 
         <div className="border border-slate-200 bg-slate-50/70 rounded-2xl p-7 sm:p-8">
           <p className="text-xs font-semibold tracking-wider text-[#1E40AF] uppercase">
-            Our Vision (Provisional)
+            Our Vision
           </p>
           <h2 className="mt-2 text-2xl font-bold text-slate-900">
             A Trusted Standard in Landed &amp; Built Real Estate
@@ -142,7 +139,7 @@ export const AboutPage: React.FC = () => {
               Registered Corporate Identity
             </h3>
             <p className="mt-1 text-sm text-slate-700 leading-relaxed">
-              {siteConfig.company.legalName} ({siteConfig.company.tradingName}) · {siteConfig.company.rcNumber}. Unverified testimonials, historical milestones, and specific office credentials remain separated in configuration until final client approval.
+              {siteConfig.company.legalName}, trading as {siteConfig.company.tradingName}, is a registered company ({siteConfig.company.rcNumber}).
             </p>
           </div>
         </div>

@@ -127,7 +127,7 @@ export function AuthScreen() {
                 We sent a link to {sentTo}. Open it in this same browser to
                 {mode === 'forgot' ? ' choose a new password.' : ' finish creating your account.'} Check spam too.
               </p>
-              <button type="button" onClick={() => setSentTo(null)} className="mt-8 text-sm font-bold text-[#1E40AF]">
+              <button type="button" onClick={() => setSentTo(null)} className="mt-6 min-h-11 text-sm font-bold text-[#1E40AF]">
                 Use a different email
               </button>
             </>
@@ -140,7 +140,7 @@ export function AuthScreen() {
                     <GoogleMark />{pending ? 'Connecting…' : 'Continue with Google'}
                   </button>
                   {options && !options.google && <p className="mt-2 text-xs text-slate-500">Google sign-in is still being set up.</p>}
-                  <p className="mt-6 text-center text-xs font-bold uppercase tracking-wider text-slate-400">or use any email</p>
+                  <p className="mt-6 text-center text-xs font-bold uppercase tracking-wider text-slate-500">or use any email</p>
                 </>
               )}
               <form onSubmit={handleSubmit} className="mt-5 space-y-5">
@@ -162,18 +162,18 @@ export function AuthScreen() {
                   {pending ? 'Please wait…' : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Email me a reset link'}
                 </button>
               </form>
-              <div className="mt-6 flex flex-wrap justify-between gap-3 text-sm font-semibold text-slate-600">
-                <button type="button" onClick={() => switchMode(mode === 'signin' ? 'signup' : 'signin')} className="hover:text-[#1E40AF]">
+              <div className="mt-3 flex flex-wrap justify-between gap-x-3 text-sm font-semibold text-slate-600">
+                <button type="button" onClick={() => switchMode(mode === 'signin' ? 'signup' : 'signin')} className="min-h-11 hover:text-[#1E40AF]">
                   {mode === 'signin' ? 'New here? Create an account' : 'Back to sign in'}
                 </button>
                 {mode === 'signin' && (
-                  <button type="button" onClick={() => switchMode('forgot')} className="hover:text-[#1E40AF]">Forgot password?</button>
+                  <button type="button" onClick={() => switchMode('forgot')} className="min-h-11 hover:text-[#1E40AF]">Forgot password?</button>
                 )}
               </div>
             </>
           )}
 
-          <a href="/" className="mt-10 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-slate-900">
+          <a href="/" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-500 hover:text-slate-900">
             Return to website <ChevronRight className="w-4 h-4" />
           </a>
         </div>

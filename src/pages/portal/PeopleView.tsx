@@ -32,7 +32,7 @@ function PostLimitField({ user, onSave, busy }: { user: Account; onSave: (limit:
         <input name="limit" type="number" min="0" max="1000" step="1" defaultValue={user.monthlyPostLimit ?? ''} placeholder="No limit" className="w-24 h-8 rounded-lg border border-[#DCDFEA] px-2" />
       </label>
       <button disabled={busy} className="h-8 px-3 rounded-lg border border-[#DCDFEA] bg-white font-bold disabled:opacity-50">Save limit</button>
-      <span className="text-slate-400">{user.postsThisMonth} posted this month</span>
+      <span className="text-slate-500">{user.postsThisMonth} posted this month</span>
     </form>
   );
 }
@@ -93,11 +93,11 @@ export function PeopleView({ users, me }: { users: Account[] | undefined; me: Me
         </form>
         {invites.length > 0 && (
           <div className="mt-5 pt-4 border-t border-slate-100">
-            <h4 className="text-xs font-bold uppercase tracking-wide text-slate-400">Allowed, not signed in yet</h4>
+            <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500">Allowed, not signed in yet</h4>
             <ul className="mt-2 divide-y divide-slate-100">
               {invites.map((item) => (
                 <li key={item._id} className="py-2.5 flex items-center justify-between gap-3 text-sm">
-                  <span className="min-w-0 truncate"><span className="font-semibold">{item.email}</span> <span className="text-slate-400">· {item.role}</span></span>
+                  <span className="min-w-0 truncate"><span className="font-semibold">{item.email}</span> <span className="text-slate-500">· {item.role}</span></span>
                   {(item.role !== 'staff' || me.isDeveloper) && <button disabled={busy} onClick={() => run(async () => { await cancelInvite({ inviteId: item._id }); return 'Invitation cancelled.'; })} className="text-xs font-bold text-rose-700">Cancel</button>}
                 </li>
               ))}
@@ -133,7 +133,7 @@ export function PeopleView({ users, me }: { users: Account[] | undefined; me: Me
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-bold text-slate-900 truncate">{user.name || user.email}</p>
-                        <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{roleLabel(user)}</span>
+                        <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{roleLabel(user)}</span>
                         {accessPill(user)}
                       </div>
                       <p className="text-sm text-slate-500 truncate">{[user.email, user.agencyName, user.phone].filter(Boolean).join(' · ')}</p>

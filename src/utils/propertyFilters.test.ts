@@ -5,6 +5,9 @@ import {
   buildFilterSearchParams,
   filterProperties,
   parseFilterParams,
+  matchesPriceBand,
+  priceBandsFor,
+  validPriceBand,
   slugifyTitle,
   validateContactForm,
   validateNewsletterEmail,
@@ -173,4 +176,20 @@ test('slugifyTitle creates clean URL slugs', () => {
     slugifyTitle('Serviced Corner Plot — Lekki Phase 1!'),
     'serviced-corner-plot-lekki-phase-1'
   );
+});
+
+test('rent and lease searches offer rent-sized budgets', () => {
+  assert.deepEqual(priceBandsFor('rent').map((band) => band.value), ['under-2m', '2m-5m', '5m-15m', 'above-15m']);
+  assert.deepEqual(priceBandsFor('lease'), priceBandsFor('rent'));
+  assert.equal(priceBandsFor('all')[0].value, 'under-50m');
+  assert.equal(matchesPriceBand(3_500_000, '2m-5m'), true);
+  assert.equal(matchesPriceBand(5_000_000, '5m-15m'), false);
+  assert.equal(matchesPriceBand(20_000_000, 'above-15m'), true);
+});
+
+test('a budget that does not suit the transaction type is dropped', () => {
+  assert.equal(validPriceBand('under-50m', 'rent'), 'all');
+  assert.equal(validPriceBand('2m-5m', 'sale'), 'all');
+  assert.equal(parseFilterParams('?transaction=rent&price=2m-5m').priceBand, '2m-5m');
+  assert.equal(parseFilterParams('?transaction=sale&price=2m-5m').priceBand, 'all');
 });

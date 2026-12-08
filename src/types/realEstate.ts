@@ -72,7 +72,12 @@ export type PriceBand =
   | 'under-50m'
   | '50m-150m'
   | '150m-500m'
-  | 'above-500m';
+  | 'above-500m'
+  // Rent and lease budgets are much smaller than purchase prices.
+  | 'under-2m'
+  | '2m-5m'
+  | '5m-15m'
+  | 'above-15m';
 
 export type DirectorySort = 'featured' | 'newest' | 'price-asc' | 'price-desc';
 

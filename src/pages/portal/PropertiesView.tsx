@@ -123,7 +123,7 @@ export function PropertiesView({
                 className={`w-full text-left flex gap-3 rounded-2xl p-3 transition-colors ${active ? 'bg-white shadow-[0_4px_16px_rgba(15,23,42,0.08)] ring-1 ring-[#E6E8F2]' : 'hover:bg-white/70'}`}
               >
                 <span className="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-slate-200">
-                  {item.photoUrls[0] ? <img src={item.photoUrls[0]} alt="" loading="lazy" className="w-full h-full object-cover" /> : <ImagePlus className="w-5 h-5 m-auto mt-5 text-slate-400" />}
+                  {item.photoUrls[0] ? <img src={item.photoUrls[0]} alt="" loading="lazy" className="w-full h-full object-cover" /> : <ImagePlus className="w-5 h-5 m-auto mt-5 text-slate-500" />}
                   {item.featured && <span className="absolute bottom-1 left-1 grid place-items-center w-5 h-5 rounded-full bg-[#D6B265]"><Star className="w-3 h-3 text-white fill-white" /></span>}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -231,7 +231,7 @@ function PropertyDetail({
           <div className="p-5 sm:p-6 flex flex-col">
             <div className="flex flex-wrap items-center gap-2">
               <Pill tone={status.tone}>{status.label}</Pill>
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">{listing.category} · {transactionLabel[listing.transactionType]}</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{listing.category} · {transactionLabel[listing.transactionType]}</span>
             </div>
             <h1 className="mt-3 text-xl sm:text-2xl font-extrabold text-slate-950 leading-tight">{listing.title}</h1>
             <a href={mapsUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-[#1E40AF]"><MapPin className="w-4 h-4" />{listing.area}, {listing.city}, {listing.state}<span className="text-xs font-semibold text-[#1E40AF]">· Open on maps</span></a>
@@ -306,10 +306,10 @@ function PropertyDetail({
               </div>
             </div>
             <dl className="mt-5 space-y-2.5 text-sm">
-              <div className="flex justify-between gap-3"><dt className="text-slate-400">Listed</dt><dd className="font-semibold">{formatDate(listing._creationTime)}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-slate-400">Last updated</dt><dd className="font-semibold">{formatDate(listing.updatedAt)}</dd></div>
-              {isStaff && listing.attributionPhone && <div className="flex justify-between gap-3"><dt className="text-slate-400">Contact</dt><dd className="font-semibold">{listing.attributionPhone}</dd></div>}
-              <div className="flex justify-between gap-3"><dt className="text-slate-400">Price</dt><dd className="font-semibold">{listing.priceDisplay}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-slate-500">Listed</dt><dd className="font-semibold">{formatDate(listing._creationTime)}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-slate-500">Last updated</dt><dd className="font-semibold">{formatDate(listing.updatedAt)}</dd></div>
+              {isStaff && listing.attributionPhone && <div className="flex justify-between gap-3"><dt className="text-slate-500">Contact</dt><dd className="font-semibold">{listing.attributionPhone}</dd></div>}
+              <div className="flex justify-between gap-3"><dt className="text-slate-500">Price</dt><dd className="font-semibold">{listing.priceDisplay}</dd></div>
             </dl>
             {isStaff && listing.attributionPhone ? (
               <a href={`tel:${listing.attributionPhone.replace(/\s/g, '')}`} className="mt-5 flex items-center justify-center gap-2 h-11 rounded-xl bg-[#3B5BDB] text-sm font-bold hover:bg-[#3451C7]"><Phone className="w-4 h-4" />Call {listing.attributionName ? listing.attributionName.split(' ')[0] : 'contact'}</a>
