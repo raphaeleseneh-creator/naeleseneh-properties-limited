@@ -124,3 +124,152 @@ test('staff see new website enquiries and can open them from the header', async 
   expect(container.textContent).toContain('Preferred inspection time: Saturday appointment');
   expect(window.location.hash).toBe('#enquiries');
 });
+
+test('staff filter properties, inspect listing details and apply subscription limit presets', async () => {
+  state.auth.isAuthenticated = true;
+  state.me = { ...owner, phone: '08000000000' };
+  state.data['listings:listForReview'] = [
+    {
+      _id: 'l1',
+      _creationTime: Date.now(),
+      updatedAt: Date.now(),
+      title: 'Corner Plot in Lekki Phase 1',
+      description: 'Dry fenced plot on a paved street.',
+      transactionType: 'sale',
+      category: 'land',
+      area: 'Lekki Phase 1',
+      city: 'Lekki',
+      state: 'Lagos',
+      priceNumeric: 120000000,
+      priceDisplay: '₦120,000,000',
+      landSize: '650 sqm',
+      titleDocument: 'Governor’s Consent',
+      features: ['Perimeter fencing', 'Paved road'],
+      photoUrls: [],
+      moderationStatus: 'approved',
+      availability: 'Available',
+      featured: true,
+      referenceCode: 'NPL-101',
+      slug: 'corner-plot-lekki-phase-1',
+      attributionName: 'Ada Realtor',
+      attributionCompany: 'Ada Homes',
+      attributionPhone: '08011112222',
+    },
+    {
+      _id: 'l2',
+      _creationTime: Date.now(),
+      updatedAt: Date.now(),
+      title: 'Pending Duplex in Ikoyi',
+      description: 'Five bedroom detached home.',
+      transactionType: 'sale',
+      category: 'residential',
+      area: 'Old Ikoyi',
+      city: 'Ikoyi',
+      state: 'Lagos',
+      priceNumeric: 450000000,
+      priceDisplay: '₦450,000,000',
+      landSize: '500 sqm',
+      titleDocument: 'C of O',
+      bedrooms: 5,
+      bathrooms: 5,
+      features: [],
+      photoUrls: [],
+      moderationStatus: 'pending_review',
+      availability: 'Available',
+      featured: false,
+    },
+  ];
+  state.data['roles:listUsers'] = [
+    {
+      _id: 'u-ada',
+      email: 'ada@example.com',
+      name: 'Ada Realtor',
+      phone: '08011112222',
+      agencyName: 'Ada Homes',
+      role: 'realtor',
+      approvalStatus: 'approved',
+      isDeveloper: false,
+      postsThisMonth: 4,
+      monthlyPostLimit: 20,
+    },
+  ];
+  window.matchMedia = ((query: string) => ({ matches: true, media: query })) as any;
+
+  await render();
+
+  // Navigate to Properties from the overview KPI card
+  const liveCard = Array.from(container.querySelectorAll('button')).find((btn) => btn.textContent?.includes('Live properties'))!;
+  await act(async () => liveCard.click());
+  expect(window.location.hash).toBe('#properties');
+  expect(container.textContent).toContain('Corner Plot in Lekki Phase 1');
+  expect(container.textContent).toContain('Governor’s Consent');
+
+  // Quick filter chip narrows to listings awaiting review
+  const reviewChip = Array.from(container.querySelectorAll<HTMLButtonElement>('aside button')).find((btn) => btn.textContent === 'Review')!;
+  await act(async () => reviewChip.click());
+  expect(container.textContent).toContain('Pending Duplex in Ikoyi');
+
+  // Switch to Staff & realtor access and apply the 50/month subscription preset
+  const accessNav = Array.from(container.querySelectorAll<HTMLButtonElement>('aside[aria-label="Dashboard"] button')).find((btn) =>
+    btn.textContent?.includes('Staff & realtor access'),
+  )!;
+  await act(async () => accessNav.click());
+  expect(window.location.hash).toBe('#people');
+  expect(container.textContent).toContain('Ada Homes');
+
+  const preset50 = container.querySelector('button[title="Set 50 listings/month plan"]') as HTMLButtonElement;
+  expect(preset50).not.toBeNull();
+  await act(async () => preset50.click());
+  expect(state.mutation).toHaveBeenCalledWith({ userId: 'u-ada', limit: 50 });
+});
+
+test('mobile viewport renders bottom quick navigation and master-detail back flow', async () => {
+  state.auth.isAuthenticated = true;
+  state.me = { ...owner, phone: '08000000000' };
+  state.data['listings:listForReview'] = [
+    {
+      _id: 'l1',
+      _creationTime: Date.now(),
+      updatedAt: Date.now(),
+      title: 'Waterfront Apartment in Victoria Island',
+      description: 'Three bedroom luxury apartment.',
+      transactionType: 'rent',
+      category: 'residential',
+      area: 'Victoria Island',
+      city: 'Lagos',
+      state: 'Lagos',
+      priceNumeric: 18000000,
+      priceDisplay: '₦18,000,000',
+      priceCadence: 'per annum',
+      landSize: '210 sqm',
+      titleDocument: 'C of O',
+      features: [],
+      photoUrls: [],
+      moderationStatus: 'approved',
+      availability: 'Available',
+      featured: false,
+      referenceCode: 'NPL-202',
+    },
+  ];
+  window.matchMedia = ((query: string) => ({ matches: false, media: query })) as any;
+
+  await render();
+
+  const quickNav = container.querySelector('nav[aria-label="Quick navigation"]')!;
+  expect(quickNav).not.toBeNull();
+  const listingsTab = Array.from(quickNav.querySelectorAll('button')).find((btn) => btn.textContent?.includes('Listings'))!;
+  await act(async () => listingsTab.click());
+  expect(window.location.hash).toBe('#properties');
+
+  // On mobile, no property is auto-selected until tapped
+  const itemBtn = Array.from(container.querySelectorAll<HTMLButtonElement>('aside button')).find((btn) =>
+    btn.textContent?.includes('Waterfront Apartment in Victoria Island'),
+  )!;
+  await act(async () => itemBtn.click());
+  expect(container.textContent).toContain('Three bedroom luxury apartment.');
+
+  const backBtn = Array.from(container.querySelectorAll('button')).find((btn) => btn.textContent?.includes('All properties'))!;
+  await act(async () => backBtn.click());
+  const listPane = container.querySelectorAll('aside')[1];
+  expect(listPane?.className).not.toContain('hidden');
+});

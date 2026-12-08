@@ -77,7 +77,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ variant = 'standard' }) 
                     href={item.href}
                     onClick={(e) => handleLinkClick(e, item.href)}
                     aria-current={active ? 'page' : undefined}
-                    className={`whitespace-nowrap shrink-0 py-1 transition-colors border-b-2 ${
+                    className={`inline-flex min-h-11 items-center whitespace-nowrap shrink-0 transition-colors border-b-2 ${
                       active
                         ? 'text-[#1E40AF] font-semibold border-[#1E40AF]'
                         : 'border-transparent hover:text-[#1E40AF] hover:border-[#1E40AF]/40'
@@ -115,6 +115,15 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ variant = 'standard' }) 
               </a>
             )}
 
+            {/* Tablets have room for the main action beside the menu */}
+            <a
+              href="/contact"
+              onClick={(e) => handleLinkClick(e, '/contact')}
+              className="btn btn-primary !hidden sm:!inline-flex lg:!hidden !min-h-11 !py-2"
+            >
+              Contact Us
+            </a>
+
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -136,7 +145,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ variant = 'standard' }) 
           <nav
             id="mobile-nav-drawer"
             aria-label="Mobile navigation"
-            className="lg:hidden border-t border-slate-100 bg-white px-4 py-4 space-y-1 shadow-sm"
+            className="lg:hidden border-t border-slate-100 bg-white px-4 sm:px-6 py-4 grid gap-1 sm:grid-cols-2 max-h-[calc(100dvh-4rem)] overflow-y-auto shadow-sm"
           >
             {[...PRIMARY_NAV_ITEMS, ...SECONDARY_NAV_ITEMS].map((item) => {
               const active = isNavItemActive(item.href);
@@ -163,7 +172,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ variant = 'standard' }) 
             >
               {isAuthenticated ? 'My account' : 'Sign in or create account'}
             </a>
-            <div className="pt-2">
+            <div className="pt-2 sm:hidden">
               <a
                 href="/contact"
                 onClick={(e) => handleLinkClick(e, '/contact')}

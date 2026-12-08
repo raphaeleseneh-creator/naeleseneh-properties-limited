@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { ArrowUpRight, ShieldCheck } from 'lucide-react';
+import { PageHero } from '../components/PageHero';
 import { SmartImage } from '../components/SmartImage';
 import { useAppState } from '../context/AppStateContext';
 import { MEDIA_ASSETS } from '../data/media';
@@ -16,45 +17,37 @@ export const AboutPage: React.FC = () => {
   }, [setPageMeta]);
 
   return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-16">
-      {/* Intro Split */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-        <div className="lg:col-span-6 flex flex-col justify-center space-y-5">
-          <p className="text-xs font-semibold tracking-wider text-[#1E40AF] uppercase">
-            About Us · {siteConfig.company.rcNumber}
-          </p>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 text-balance">
-            {siteConfig.company.legalName}
-          </h1>
-          <p className="text-base font-semibold text-[#1E40AF]">
-            Trading as {siteConfig.company.tradingName}
-          </p>
-          <p className="text-base text-slate-600 leading-relaxed">
+    <main>
+      <PageHero
+        eyebrow={`About Us · ${siteConfig.company.rcNumber}`}
+        title={siteConfig.company.legalName}
+        description={`Trading as ${siteConfig.company.tradingName}`}
+      />
+
+      <div className="shell py-10 sm:py-16 space-y-14 sm:space-y-16">
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-14 items-center">
+        <div>
+          <p className="eyebrow">Who we are</p>
+          <h2 className="section-title">Real estate for individuals, families and investors</h2>
+          <p className="mt-4 text-base text-slate-600 leading-relaxed">
             Naeleseneh Properties Limited is a real estate company dedicated to buying, selling, renting, and leasing landed, residential, and commercial properties. We support individuals, families, landlords, and corporate investors at every stage of property transactions.
           </p>
-          <div className="pt-2 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => navigate('/properties')}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#17358F] transition-colors cursor-pointer"
-            >
+          <div className="mt-6 flex flex-col sm:flex-row md:flex-col lg:flex-row gap-3">
+            <button type="button" onClick={() => navigate('/properties')} className="btn btn-primary">
               <span>Browse Properties</span>
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </button>
-            <button
-              type="button"
-              onClick={() => navigate('/contact')}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:border-[#1E40AF] hover:text-[#1E40AF] transition-colors cursor-pointer"
-            >
-              <span>Contact Our Team</span>
+            <button type="button" onClick={() => navigate('/contact')} className="btn btn-secondary">
+              Contact Our Team
             </button>
           </div>
         </div>
 
-        <div className="lg:col-span-6 relative rounded-2xl overflow-hidden border border-slate-200 min-h-[320px]">
+        <div className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-slate-200">
           <SmartImage
             src={MEDIA_ASSETS.commercialTower}
-            alt="Contemporary corporate and residential property portfolio backdrop"
+            alt="Modern commercial building in warm afternoon light"
+            sizes="(max-width: 768px) 100vw, 50vw"
             className="w-full h-full object-cover"
           />
         </div>
@@ -144,6 +137,7 @@ export const AboutPage: React.FC = () => {
           </div>
         </div>
       </section>
+      </div>
     </main>
   );
 };

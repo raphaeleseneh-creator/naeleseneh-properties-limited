@@ -116,10 +116,10 @@ export function AuthScreen() {
         <p className="relative text-sm text-slate-400">Realtor and staff tools open once the office allows your email.</p>
       </section>
 
-      <section className="bg-[#F7F6F2] text-slate-950 min-h-screen flex items-center px-5 py-12 sm:px-10 lg:px-14">
-        <div className="w-full max-w-md mx-auto">
-          <div className="lg:hidden mb-10"><BrandLogo /></div>
-          <h2 className="text-3xl font-extrabold tracking-tight">{heading}</h2>
+      <section className="bg-slate-50 text-slate-950 min-h-screen flex items-center px-4 py-10 sm:px-10 lg:px-14">
+        <div className="w-full max-w-md mx-auto rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-16px_rgba(15,23,42,0.12)]">
+          <div className="lg:hidden mb-8"><BrandLogo /></div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950">{heading}</h2>
 
           {sentTo ? (
             <>

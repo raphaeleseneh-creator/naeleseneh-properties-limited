@@ -161,10 +161,10 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
       </div>
 
       {/* Main Split Header & Photo Gallery */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* Left: Photo Gallery + Optional Video */}
-        <div className="lg:col-span-7 space-y-3">
-          <div className="relative aspect-[16/10] bg-slate-100 rounded-2xl overflow-hidden border border-slate-200">
+        <div className="md:col-span-7 space-y-3">
+          <div className="relative aspect-[4/3] lg:aspect-[16/10] bg-slate-100 rounded-2xl overflow-hidden border border-slate-200">
             <SmartImage
               src={activePhoto.url}
               alt={activePhoto.alt}
@@ -253,7 +253,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
         </div>
 
         {/* Right: Summary, Pricing, Specifications & Primary Actions */}
-        <div className="lg:col-span-5 border border-slate-200 bg-white rounded-2xl p-6 sm:p-7 space-y-6">
+        <div className="md:col-span-5 surface p-5 lg:p-7 space-y-6">
           <div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-slate-500">
               <span className="text-[#1E40AF]">
@@ -308,12 +308,12 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <WhatsAppEnquiryLink listing={listing} className="sm:col-span-2" />
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+            <WhatsAppEnquiryLink listing={listing} className="min-h-12 xl:col-span-2" />
             <button
               type="button"
               onClick={() => openActionForm('Property Enquiry')}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#17358F] transition-colors cursor-pointer"
+              className="btn btn-primary"
             >
               <MessageSquare className="w-4 h-4" aria-hidden="true" />
               <span>Enquire Now</span>
@@ -321,7 +321,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
             <button
               type="button"
               onClick={() => openActionForm('Inspection Request')}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-[#1E40AF] bg-white text-[#1E40AF] text-sm font-semibold hover:bg-[#EFF6FF] transition-colors cursor-pointer"
+              className="btn btn-secondary"
             >
               <CalendarCheck className="w-4 h-4" aria-hidden="true" />
               <span>Schedule an Inspection</span>
@@ -471,14 +471,14 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ slug }) 
       </div>
 
       {/* Phones: price and the two main actions stay within thumb reach */}
-      <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
-        <p className="mb-1.5 truncate text-sm font-extrabold text-slate-900 tabular-nums">
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white px-4 sm:px-6 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:pt-3 md:pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:flex md:items-center md:justify-between md:gap-4 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
+        <p className="mb-1.5 md:mb-0 md:text-xl truncate text-sm font-extrabold text-slate-900 tabular-nums">
           {listing.priceDisplay}
           {listing.priceCadence && (
             <span className="ml-1.5 text-xs font-medium text-slate-500">{listing.priceCadence}</span>
           )}
         </p>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 md:w-96 md:shrink-0">
           <WhatsAppEnquiryLink listing={listing}>WhatsApp</WhatsAppEnquiryLink>
           <button
             type="button"

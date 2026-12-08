@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useMemo, useState } from 'react';
 import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { PageHero } from '../components/PageHero';
 import { PropertyCard } from '../components/PropertyCard';
 import { PropertyGridSkeleton } from '../components/Skeletons';
 import { WhatsAppEnquiryLink } from '../components/WhatsAppEnquiryLink';
@@ -112,22 +113,20 @@ export const PropertiesPage: React.FC = () => {
   };
 
   return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-      <div className="max-w-3xl">
-        <p className="text-xs font-semibold tracking-wider text-[#1E40AF] uppercase">
-          Property Directory
-        </p>
-        <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-          Browse Properties &amp; Land
-        </h1>
-        <p className="mt-3 text-base text-slate-600 leading-relaxed">
-          Land, homes and commercial space for sale, rent and lease.
-        </p>
-      </div>
+    <main>
+      <PageHero
+        overlap
+        eyebrow="Property Directory"
+        title="Browse Properties & Land"
+        description="Land, homes and commercial space for sale, rent and lease."
+      />
 
+      <div className="shell pb-14 sm:pb-20">
+      {/* Filter panel, overlapping the banner */}
+      <section aria-label="Property directory filters" className="surface relative -mt-12 sm:-mt-14 p-4 sm:p-5">
       {/* Entry-point directory tabs */}
       <div
-        className="mt-7 flex flex-wrap items-center gap-2"
+        className="-mx-4 mb-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0"
         role="group"
         aria-label="Directory entry points"
       >
@@ -159,12 +158,7 @@ export const PropertiesPage: React.FC = () => {
         })}
       </div>
 
-      {/* Detailed Filter Panel */}
-      <section
-        aria-label="Property directory filters"
-        className="mt-6 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5"
-      >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-12 gap-3.5 items-end">
           <div className="lg:col-span-3">
             <label
               htmlFor={`${baseId}-query`}
@@ -370,7 +364,7 @@ export const PropertiesPage: React.FC = () => {
       ) : filteredListings.length > 0 ? (
         <div
           data-testid="directory-grid"
-          className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6"
         >
           {filteredListings.map((listing) => (
             <PropertyCard key={listing.id} listing={listing} />
@@ -406,6 +400,7 @@ export const PropertiesPage: React.FC = () => {
           </div>
         </div>
       )}
+      </div>
     </main>
   );
 };

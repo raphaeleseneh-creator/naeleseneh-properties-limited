@@ -69,14 +69,14 @@ const AppRouterView: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="px-5 py-2.5 rounded-full bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#17358F] cursor-pointer"
+            className="btn btn-primary"
           >
             Go Home
           </button>
           <button
             type="button"
             onClick={() => navigate('/properties')}
-            className="px-5 py-2.5 rounded-full border border-slate-300 text-slate-800 text-sm font-semibold hover:border-[#1E40AF] cursor-pointer"
+            className="btn btn-secondary"
           >
             Browse Properties
           </button>
@@ -104,7 +104,7 @@ const AppRouterView: React.FC = () => {
       </div>
       <SiteFooter />
       {/* Room so the fixed bar and button never cover the last footer links. */}
-      <div className={`bg-slate-950 ${isPropertyDetail ? 'h-24 lg:h-0' : hasOwnWhatsApp ? 'h-0' : 'h-16 lg:h-0'}`} aria-hidden="true" />
+      <div className={`bg-navy-950 ${isPropertyDetail ? 'h-24 lg:h-0' : hasOwnWhatsApp ? 'h-0' : 'h-16 lg:h-0'}`} aria-hidden="true" />
       {!hasOwnWhatsApp && <WhatsAppEnquiryLink variant="floating" />}
     </div>
   );

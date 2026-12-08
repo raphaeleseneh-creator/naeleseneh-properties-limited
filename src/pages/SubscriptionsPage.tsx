@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { ArrowUpRight, Check } from 'lucide-react';
+import { PageHero } from '../components/PageHero';
 import { WhatsAppEnquiryLink } from '../components/WhatsAppEnquiryLink';
 import { useAppState } from '../context/AppStateContext';
 
@@ -32,22 +33,24 @@ export const SubscriptionsPage: React.FC = () => {
   };
 
   return (
-    <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
-      <div className="max-w-3xl">
-        <p className="text-xs font-semibold tracking-wider text-[#1E40AF] uppercase">For independent realtors &amp; agencies</p>
-        <h1 className="mt-3 text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900">A plan for your property portfolio.</h1>
-        <p className="mt-5 text-base sm:text-lg leading-relaxed text-slate-600">
-          List your properties on {siteConfig.company.tradingName}. Choose your monthly allowance, manage your listings from your dashboard, and let our office coordinate buyer enquiries.
-        </p>
-      </div>
+    <main>
+      <PageHero
+        overlap
+        eyebrow="For independent realtors & agencies"
+        title="A plan for your property portfolio."
+        description={`List your properties on ${siteConfig.company.tradingName}. Choose your monthly allowance, manage your listings from your dashboard, and let our office coordinate buyer enquiries.`}
+      />
 
-      <section aria-labelledby="plans-heading" className="mt-10 sm:mt-12">
-        <h2 id="plans-heading" className="text-xl font-bold text-slate-900">Monthly listing subscriptions</h2>
-        <p className="mt-2 text-sm text-slate-600">Prices are in Nigerian naira. Choose a plan to enquire on WhatsApp.</p>
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-14 sm:pb-20">
+      <section aria-labelledby="plans-heading" className="relative -mt-12 sm:-mt-14">
+        <h2 id="plans-heading" className="sr-only">Monthly listing subscriptions</h2>
+        <div className="grid gap-4 lg:gap-6 md:grid-cols-2">
           {plans.map((plan) => (
-            <article key={plan.limit} aria-labelledby={`plan-${plan.limit}`} className="flex flex-col rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
-              <h3 id={`plan-${plan.limit}`} className="text-xl font-bold text-[#1E40AF]">{plan.limit}-listing plan</h3>
+            <article key={plan.limit} aria-labelledby={`plan-${plan.limit}`} className={`surface flex flex-col p-6 sm:p-8 ${plan.limit === 50 ? '!border-royal-700 !border-2' : ''}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 id={`plan-${plan.limit}`} className="text-xl font-bold text-[#1E40AF]">{plan.limit}-listing plan</h3>
+                {plan.limit === 50 && <span className="rounded-full bg-royal-700 px-3 py-1 text-xs font-bold text-white">Lowest cost per listing</span>}
+              </div>
               <p className="mt-3 text-sm leading-relaxed text-slate-600">{plan.description}</p>
               <p className="mt-6 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900">{plan.price}</span>
@@ -73,7 +76,7 @@ export const SubscriptionsPage: React.FC = () => {
             </article>
           ))}
         </div>
-        <p className="mt-4 text-sm leading-relaxed text-slate-600">Your chosen plan is included in the WhatsApp message. Review it and tap Send. The office will confirm payment arrangements and approve your listing access.</p>
+        <p className="mt-4 text-sm leading-relaxed text-slate-600">Prices are in Nigerian naira. Your chosen plan is included in the WhatsApp message. Review it and tap Send. The office will confirm payment arrangements and approve your listing access.</p>
       </section>
 
       <section aria-labelledby="getting-started-heading" className="mt-14 border-t border-slate-200 pt-10">
@@ -95,6 +98,7 @@ export const SubscriptionsPage: React.FC = () => {
           Sign in or create an account <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
         </a>
       </section>
+      </div>
     </main>
   );
 };

@@ -19,7 +19,7 @@ function PropertyCardSkeleton() {
 /** Holds the place of property cards while they load, so nothing jumps. */
 export function PropertyGridSkeleton({ count = 3, className = '' }: { count?: number; className?: string }) {
   return (
-    <div role="status" aria-busy="true" className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 ${className}`}>
+    <div role="status" aria-busy="true" className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 ${className}`}>
       <span className="sr-only">Loading properties…</span>
       {Array.from({ length: count }, (_, index) => <PropertyCardSkeleton key={index} />)}
     </div>

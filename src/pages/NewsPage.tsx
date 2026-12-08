@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { PageHero } from '../components/PageHero';
 import { SmartImage } from '../components/SmartImage';
 import { useAppState } from '../context/AppStateContext';
 import type { ArticleCategory } from '../types/realEstate';
@@ -140,19 +141,14 @@ export const NewsPage: React.FC<NewsPageProps> = ({ slug }) => {
       : publishedArticles.filter((a) => a.category === activeCategory);
 
   return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-12">
-      <div className="max-w-3xl">
-        <p className="text-xs font-semibold tracking-wider text-[#1E40AF] uppercase">
-          News &amp; Insights
-        </p>
-        <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-          Property Updates &amp; Market Guides
-        </h1>
-        <p className="mt-3 text-base text-slate-600 leading-relaxed">
-          Articles covering land due diligence, leasing guidance, and real estate developments from Naeleseneh Properties Limited.
-        </p>
-      </div>
+    <main>
+      <PageHero
+        eyebrow="News & Insights"
+        title="Property Updates & Market Guides"
+        description="Articles covering land due diligence, leasing guidance, and real estate developments from Naeleseneh Properties Limited."
+      />
 
+      <div className="shell py-10 sm:py-16 space-y-10">
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter articles by category">
         {CATEGORIES.map((cat) => {
           const active = activeCategory === cat;
@@ -175,7 +171,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({ slug }) => {
       </div>
 
       {visibleArticles.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
           {visibleArticles.map((article) => {
             const href = `/news/${article.slug}`;
             return (
@@ -288,6 +284,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({ slug }) => {
           </div>
         </section>
       )}
+      </div>
     </main>
   );
 };

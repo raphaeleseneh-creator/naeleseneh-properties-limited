@@ -4,6 +4,13 @@ import { useAppState } from '../context/AppStateContext';
 import type { PriceBand, PropertyCategory, TransactionType } from '../types/realEstate';
 import { buildFilterSearchParams, DEFAULT_PROPERTY_FILTERS, priceBandsFor, validPriceBand } from '../utils/propertyFilters';
 
+const TRANSACTION_TABS: Array<{ value: TransactionType | 'all'; label: string }> = [
+  { value: 'all', label: 'All' },
+  { value: 'sale', label: 'Buy' },
+  { value: 'rent', label: 'Rent' },
+  { value: 'lease', label: 'Lease' },
+];
+
 export const QuickSearchBar: React.FC = () => {
   const { listings, navigate } = useAppState();
   const baseId = useId();
@@ -35,73 +42,58 @@ export const QuickSearchBar: React.FC = () => {
     navigate(`/properties${qs}`);
   };
 
-  return (
-    <section
-      aria-label="Quick property search"
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8"
-    >
-      <form
-        onSubmit={handleSearch}
-        className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs"
-      >
-        <div className="grid grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-3.5 items-end">
-          <div className="lg:col-span-3">
-            <label
-              htmlFor={`${baseId}-transaction`}
-              className="block text-xs font-semibold text-slate-600 mb-1.5"
-            >
-              Transaction
-            </label>
-            <select
-              id={`${baseId}-transaction`}
-              value={transaction}
-              onChange={(e) => {
-                const next = e.target.value as TransactionType | 'all';
-                setTransaction(next);
-                setPriceBand((band) => validPriceBand(band, next));
-              }}
-              className="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:border-[#1E40AF] focus:outline-none"
-            >
-              <option value="all">Any</option>
-              <option value="sale">For Sale (Buy)</option>
-              <option value="rent">For Rent</option>
-              <option value="lease">For Lease</option>
-            </select>
-          </div>
+  const fieldClass =
+    'w-full h-12 px-3 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-navy-900 focus:border-royal-700 focus:outline-none focus:ring-2 focus:ring-royal-700/20';
+  const labelClass = 'block text-xs font-bold text-slate-600 mb-1.5';
 
-          <div className="lg:col-span-3">
-            <label
-              htmlFor={`${baseId}-category`}
-              className="block text-xs font-semibold text-slate-600 mb-1.5"
-            >
-              Property Type
+  return (
+    <section aria-label="Quick property search" className="shell relative z-20 -mt-14 sm:-mt-20 lg:-mt-24">
+      <form onSubmit={handleSearch} className="surface mx-auto max-w-5xl p-3.5 sm:p-5 !shadow-2xl !shadow-slate-900/15">
+        <div role="group" aria-label="Buy, rent or lease" className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1 sm:inline-grid">
+          {TRANSACTION_TABS.map((tab) => {
+            const active = transaction === tab.value;
+            return (
+              <button
+                key={tab.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setTransaction(tab.value);
+                  setPriceBand((band) => validPriceBand(band, tab.value));
+                }}
+                className={`min-h-11 rounded-lg px-3 sm:px-7 text-sm font-bold transition-colors cursor-pointer ${
+                  active ? 'bg-royal-700 text-white shadow-sm' : 'text-slate-600 hover:text-navy-900'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-3.5 grid grid-cols-2 md:grid-cols-4 gap-3 items-end">
+          <div>
+            <label htmlFor={`${baseId}-category`} className={labelClass}>
+              Property type
             </label>
             <select
               id={`${baseId}-category`}
               value={category}
               onChange={(e) => setCategory(e.target.value as PropertyCategory | 'all')}
-              className="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:border-[#1E40AF] focus:outline-none"
+              className={fieldClass}
             >
               <option value="all">All types</option>
-              <option value="land">Landed Properties</option>
+              <option value="land">Land</option>
               <option value="residential">Residential</option>
               <option value="commercial">Commercial</option>
             </select>
           </div>
 
-          <div className="lg:col-span-2">
-            <label
-              htmlFor={`${baseId}-location`}
-              className="block text-xs font-semibold text-slate-600 mb-1.5"
-            >
+          <div>
+            <label htmlFor={`${baseId}-location`} className={labelClass}>
               Location
             </label>
-            <select
-              id={`${baseId}-location`}
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              className="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:border-[#1E40AF] focus:outline-none"
-            >
+            <select id={`${baseId}-location`} value={location} onChange={(e) => setLocation(e.target.value)} className={fieldClass}>
               <option value="all">All areas</option>
               {locations.map((area) => (
                 <option key={area} value={area}>
@@ -111,18 +103,15 @@ export const QuickSearchBar: React.FC = () => {
             </select>
           </div>
 
-          <div className="lg:col-span-2">
-            <label
-              htmlFor={`${baseId}-price`}
-              className="block text-xs font-semibold text-slate-600 mb-1.5"
-            >
-              Price Range
+          <div>
+            <label htmlFor={`${baseId}-price`} className={labelClass}>
+              Budget
             </label>
             <select
               id={`${baseId}-price`}
               value={priceBand}
               onChange={(e) => setPriceBand(e.target.value as PriceBand)}
-              className="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:border-[#1E40AF] focus:outline-none"
+              className={fieldClass}
             >
               <option value="all">Any budget</option>
               {priceBandsFor(transaction).map((band) => (
@@ -133,15 +122,10 @@ export const QuickSearchBar: React.FC = () => {
             </select>
           </div>
 
-          <div className="col-span-2">
-            <button
-              type="submit"
-              className="w-full h-11 px-5 rounded-xl bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#17358F] transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
-            >
-              <Search className="w-4 h-4" aria-hidden="true" />
-              <span>Search</span>
-            </button>
-          </div>
+          <button type="submit" className="btn btn-primary w-full">
+            <Search className="w-4 h-4" aria-hidden="true" />
+            <span>Search</span>
+          </button>
         </div>
       </form>
     </section>

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Home, LandPlot, Plus, Store, Upload, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Home, LandPlot, Plus, Store, Upload, X } from 'lucide-react';
 import { useMutation } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import type { Id } from '../../../convex/_generated/dataModel';
@@ -8,7 +8,12 @@ import { Card, inputClass, labelClass, type Account, type Listing, type Me } fro
 
 type Category = Listing['category'];
 
-const categoryOptions: Array<{ value: Category; label: string; description: string; icon: React.ComponentType<{ className?: string }> }> = [
+const categoryOptions: Array<{
+  value: Category;
+  label: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
   { value: 'land', label: 'Land', description: 'Plots, estates and development parcels', icon: LandPlot },
   { value: 'residential', label: 'Residential', description: 'Homes, apartments and duplexes', icon: Home },
   { value: 'commercial', label: 'Commercial', description: 'Offices, retail and industrial assets', icon: Store },
@@ -16,12 +21,30 @@ const categoryOptions: Array<{ value: Category; label: string; description: stri
 
 const MAX_PHOTOS = 8;
 
-function Field({ label, className = '', children }: { label: string; className?: string; children: React.ReactNode }) {
+function Field({ label, hint, className = '', children }: { label: string; hint?: string; className?: string; children: React.ReactNode }) {
   return (
     <label className={`block ${className}`}>
       <span className={labelClass}>{label}</span>
       <span className="mt-1.5 block">{children}</span>
+      {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
     </label>
+  );
+}
+
+function SectionHeading({ step, title, subtitle }: { step: number; title: string; subtitle?: string }) {
+  return (
+    <div className="flex items-start gap-3">
+      <span
+        className="mt-0.5 grid place-items-center w-6 h-6 rounded-full bg-[#EFF6FF] text-[#1E40AF] text-xs font-extrabold ring-1 ring-[#1E40AF]/20 shrink-0"
+        aria-hidden="true"
+      >
+        {step}
+      </span>
+      <div className="min-w-0">
+        <h3 className="text-sm sm:text-base font-extrabold text-slate-950">{title}</h3>
+        {subtitle && <p className="mt-0.5 text-xs sm:text-sm text-slate-500">{subtitle}</p>}
+      </div>
+    </div>
   );
 }
 
@@ -44,7 +67,7 @@ export function ListingForm({
   const [files, setFiles] = useState<File[]>([]);
   const [keep, setKeep] = useState<number[]>(() => listing?.photoUrls.map((_, index) => index) ?? []);
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ text: string; error: boolean } | null>(null);
   const [ownerUserId, setOwnerUserId] = useState('');
   const generateUploadUrl = useMutation(api.listings.generateUploadUrl);
   const submit = useMutation(api.listings.submit);
@@ -53,6 +76,7 @@ export function ListingForm({
   const realtor = isStaff ? realtors.find((user) => user._id === ownerUserId) : me;
   const limitReached = !editing && !isStaff && me.monthlyPostLimit !== undefined && me.postsThisMonth >= me.monthlyPostLimit;
   const roomForPhotos = MAX_PHOTOS - keep.length;
+  const totalPhotos = keep.length + files.length;
 
   const previews = useMemo(() => files.map((file) => URL.createObjectURL(file)), [files]);
   useEffect(() => () => previews.forEach((url) => URL.revokeObjectURL(url)), [previews]);
@@ -60,7 +84,7 @@ export function ListingForm({
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setPending(true);
-    setMessage(null);
+    setFeedback(null);
     const form = event.currentTarget;
     const data = new FormData(form);
     try {
@@ -86,7 +110,10 @@ export function ListingForm({
         titleDocument: String(data.get('titleDocument') ?? ''),
         bedrooms: data.get('bedrooms') ? Number(data.get('bedrooms')) : undefined,
         bathrooms: data.get('bathrooms') ? Number(data.get('bathrooms')) : undefined,
-        features: String(data.get('features') ?? '').split('\n').map((item) => item.trim()).filter(Boolean),
+        features: String(data.get('features') ?? '')
+          .split('\n')
+          .map((item) => item.trim())
+          .filter(Boolean),
         photoStorageIds,
       };
       if (listing) {
@@ -107,33 +134,63 @@ export function ListingForm({
       setFiles([]);
       setOwnerUserId('');
       const text = result.status === 'approved' ? 'The property is now live on the website.' : 'Listing saved to the review queue.';
-      setMessage(text);
+      setFeedback({ text, error: false });
       onDone?.(text);
     } catch (error) {
-      setMessage(readableError(error));
+      setFeedback({ text: readableError(error), error: true });
     } finally {
       setPending(false);
     }
   };
 
-  const notice = message && <p role="status" className="rounded-xl bg-[#E8EDFB] px-4 py-3 text-sm text-[#17358F]">{message}</p>;
+  const notice = feedback && (
+    <div
+      role="status"
+      className={`flex items-start gap-3 rounded-xl px-4 py-3 text-sm font-medium ${
+        feedback.error ? 'bg-rose-50 text-rose-900 border border-rose-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-200'
+      }`}
+    >
+      {feedback.error ? (
+        <AlertCircle className="w-4 h-4 mt-0.5 text-rose-600 shrink-0" />
+      ) : (
+        <CheckCircle2 className="w-4 h-4 mt-0.5 text-emerald-600 shrink-0" />
+      )}
+      <span>{feedback.text}</span>
+    </div>
+  );
 
   if (limitReached) {
     return (
-      <Card className="p-6 space-y-4">
+      <Card className="p-6 sm:p-7 space-y-4">
         <h2 className="text-xl font-extrabold text-slate-950">Add a property</h2>
         {notice}
-        <p className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">You have reached your posting limit for this month. Contact the office to post more.</p>
+        <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3.5 text-sm text-amber-900">
+          You have reached your posting limit ({me.monthlyPostLimit}) for this month. Contact our office or view{' '}
+          <a href="/subscriptions" className="font-bold underline">
+            subscription plans
+          </a>{' '}
+          to increase your monthly allowance.
+        </div>
       </Card>
     );
   }
 
+  let visiblePhotoOrder = 0;
+
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <Card className="p-5 sm:p-6">
-        <h2 className="text-lg font-extrabold text-slate-950">{editing ? 'Edit property' : 'Add a property'}</h2>
-        <p className="mt-1 text-sm text-slate-500">{editing ? 'Changes appear on the website as soon as you save.' : 'Choose a category, then complete the listing.'}</p>
-        <div className="mt-5 grid sm:grid-cols-3 gap-3">
+        <div className="pb-4 mb-5 border-b border-slate-100">
+          <h2 className="text-xl font-extrabold tracking-tight text-slate-950">{editing ? 'Edit property' : 'Add a property'}</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            {editing
+              ? 'Updates appear on the live website immediately after saving.'
+              : 'Select a property category and supply accurate pricing, location and title details.'}
+          </p>
+        </div>
+
+        <SectionHeading step={1} title="Property category" subtitle="Determines how visitors discover this listing in search." />
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
           {categoryOptions.map((option) => {
             const Icon = option.icon;
             const active = category === option.value;
@@ -143,11 +200,24 @@ export function ListingForm({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setCategory(option.value)}
-                className={`text-left rounded-2xl border p-4 transition-colors ${active ? 'border-[#1E40AF] bg-[#E8EDFB]' : 'border-[#E6E8F2] bg-white hover:border-slate-300'}`}
+                className={`relative text-left rounded-2xl border p-4 transition-all cursor-pointer ${
+                  active
+                    ? 'border-[#1E40AF] bg-[#EFF6FF]/80 ring-1 ring-[#1E40AF]/25 shadow-xs'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
+                }`}
               >
-                <span className={`grid place-items-center w-9 h-9 rounded-xl ${active ? 'bg-[#1E40AF] text-white' : 'bg-slate-100 text-slate-600'}`}><Icon className="w-4.5 h-4.5" /></span>
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`grid place-items-center w-10 h-10 rounded-xl ${
+                      active ? 'bg-[#1E40AF] text-white' : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </span>
+                  {active && <CheckCircle2 className="w-4 h-4 text-[#1E40AF]" aria-hidden="true" />}
+                </div>
                 <span className="block mt-3 text-sm font-extrabold text-slate-900">{option.label}</span>
-                <span className="block mt-0.5 text-xs text-slate-500">{option.description}</span>
+                <span className="block mt-0.5 text-xs text-slate-500 leading-relaxed">{option.description}</span>
               </button>
             );
           })}
@@ -155,111 +225,229 @@ export function ListingForm({
       </Card>
 
       <Card className="p-5 sm:p-6 space-y-4">
-        <h3 className="text-sm font-extrabold text-slate-900">Property information</h3>
-        <Field label="Listing title"><input name="title" required defaultValue={listing?.title} className={inputClass} /></Field>
-        <Field label="Description"><textarea name="description" required rows={5} defaultValue={listing?.description} className={`${inputClass} h-auto py-3`} /></Field>
-        <div className="grid sm:grid-cols-3 gap-4">
+        <SectionHeading step={2} title="Property information & pricing" />
+        <Field label="Listing title">
+          <input name="title" required placeholder="e.g. Serviced 650 sqm Corner Plot in Lekki Phase 1" defaultValue={listing?.title} className={inputClass} />
+        </Field>
+        <Field label="Description">
+          <textarea
+            name="description"
+            required
+            rows={5}
+            placeholder="Describe the property, road access, neighbourhood landmarks and suitability…"
+            defaultValue={listing?.description}
+            className={`${inputClass} h-auto py-3`}
+          />
+        </Field>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Field label="Transaction">
-            <select name="transactionType" defaultValue={listing?.transactionType ?? 'sale'} className={inputClass}>
-              <option value="sale">For sale</option><option value="rent">For rent</option><option value="lease">For lease</option>
+            <select name="transactionType" defaultValue={listing?.transactionType ?? 'sale'} className={`${inputClass} cursor-pointer`}>
+              <option value="sale">For sale</option>
+              <option value="rent">For rent</option>
+              <option value="lease">For lease</option>
             </select>
           </Field>
-          <Field label="Price (₦)"><input name="priceNumeric" type="number" min="1" required defaultValue={listing?.priceNumeric} className={inputClass} /></Field>
-          <Field label="Price cadence"><input name="priceCadence" placeholder="e.g. per annum" defaultValue={listing?.priceCadence} className={inputClass} /></Field>
+          <Field label="Price (₦)">
+            <input name="priceNumeric" type="number" min="1" required placeholder="e.g. 85000000" defaultValue={listing?.priceNumeric} className={inputClass} />
+          </Field>
+          <Field label="Price cadence">
+            <input name="priceCadence" placeholder="e.g. per annum (optional)" defaultValue={listing?.priceCadence} className={inputClass} />
+          </Field>
         </div>
       </Card>
 
       <Card className="p-5 sm:p-6 space-y-4">
-        <h3 className="text-sm font-extrabold text-slate-900">Location & specifications</h3>
-        <div className="grid sm:grid-cols-3 gap-4">
-          <Field label="Area"><input name="area" required defaultValue={listing?.area} className={inputClass} /></Field>
-          <Field label="City"><input name="city" required defaultValue={listing?.city} className={inputClass} /></Field>
-          <Field label="State"><input name="state" required defaultValue={listing?.state ?? 'Lagos'} className={inputClass} /></Field>
+        <SectionHeading step={3} title="Location & specifications" />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <Field label="Area / neighbourhood">
+            <input name="area" required placeholder="e.g. Lekki Phase 1" defaultValue={listing?.area} className={inputClass} />
+          </Field>
+          <Field label="City">
+            <input name="city" required placeholder="e.g. Lekki" defaultValue={listing?.city} className={inputClass} />
+          </Field>
+          <Field label="State">
+            <input name="state" required defaultValue={listing?.state ?? 'Lagos'} className={inputClass} />
+          </Field>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <Field label="Size"><input name="landSize" placeholder="650 sqm" required defaultValue={listing?.landSize} className={inputClass} /></Field>
-          <Field label="Title document"><input name="titleDocument" required defaultValue={listing?.titleDocument} className={inputClass} /></Field>
-          <Field label="Bedrooms"><input name="bedrooms" type="number" min="0" defaultValue={listing?.bedrooms} className={inputClass} /></Field>
-          <Field label="Bathrooms"><input name="bathrooms" type="number" min="0" defaultValue={listing?.bathrooms} className={inputClass} /></Field>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Field label="Size">
+            <input name="landSize" placeholder="e.g. 650 sqm" required defaultValue={listing?.landSize} className={inputClass} />
+          </Field>
+          <Field label="Title document">
+            <input name="titleDocument" placeholder="e.g. C of O, Governor's Consent" required defaultValue={listing?.titleDocument} className={inputClass} />
+          </Field>
+          <Field label="Bedrooms (optional)">
+            <input name="bedrooms" type="number" min="0" defaultValue={listing?.bedrooms} className={inputClass} />
+          </Field>
+          <Field label="Bathrooms (optional)">
+            <input name="bathrooms" type="number" min="0" defaultValue={listing?.bathrooms} className={inputClass} />
+          </Field>
         </div>
-        <Field label="Features (one per line)"><textarea name="features" rows={4} defaultValue={listing?.features.join('\n')} className={`${inputClass} h-auto py-3`} /></Field>
+
+        <Field label="Key features (one per line)" hint="Each line is displayed as a feature tag on the property page.">
+          <textarea
+            name="features"
+            rows={4}
+            placeholder={'Perimeter fencing\nPaved estate roads\n24-hour security'}
+            defaultValue={listing?.features.join('\n')}
+            className={`${inputClass} h-auto py-3`}
+          />
+        </Field>
       </Card>
 
       <Card className="p-5 sm:p-6">
-        <h3 className="text-sm font-extrabold text-slate-900">Photos</h3>
-        <p className="mt-1 text-xs text-slate-500">Up to {MAX_PHOTOS} photos. The first photo is the cover image.</p>
+        <div className="flex items-center justify-between gap-3">
+          <SectionHeading step={4} title="Photographs" subtitle={`Up to ${MAX_PHOTOS} images. The first image is shown as the cover photo.`} />
+          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700 tabular-nums shrink-0">
+            {totalPhotos} / {MAX_PHOTOS}
+          </span>
+        </div>
+
         {(keep.length > 0 || previews.length > 0) && (
-          <ul className="mt-4 flex flex-wrap gap-3">
-            {listing?.photoUrls.map((url, index) => keep.includes(index) && (
-              <li key={url} className="relative">
-                <img src={url} alt="" className="w-24 h-20 rounded-xl object-cover" />
-                <button type="button" onClick={() => setKeep((current) => current.filter((item) => item !== index))} className="absolute -top-2 -right-2 grid place-items-center w-6 h-6 rounded-full bg-white shadow border border-slate-200 text-slate-600 hover:text-rose-700" aria-label="Remove photo"><X className="w-3.5 h-3.5" /></button>
-              </li>
-            ))}
-            {previews.map((url, index) => (
-              <li key={url} className="relative">
-                <img src={url} alt="" className="w-24 h-20 rounded-xl object-cover ring-2 ring-[#1E40AF]/40" />
-                <button type="button" onClick={() => setFiles((current) => current.filter((_, i) => i !== index))} className="absolute -top-2 -right-2 grid place-items-center w-6 h-6 rounded-full bg-white shadow border border-slate-200 text-slate-600 hover:text-rose-700" aria-label="Remove new photo"><X className="w-3.5 h-3.5" /></button>
-              </li>
-            ))}
+          <ul className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {listing?.photoUrls.map((url, index) => {
+              if (!keep.includes(index)) return null;
+              const isCover = visiblePhotoOrder++ === 0;
+              return (
+                <li key={url} className="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 ring-1 ring-slate-200">
+                  <img src={url} alt="" className="w-full h-full object-cover" />
+                  {isCover && (
+                    <span className="absolute bottom-2 left-2 rounded-md bg-[#0B1F3A]/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F3D999]">
+                      Cover
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setKeep((current) => current.filter((item) => item !== index))}
+                    className="absolute top-2 right-2 grid place-items-center w-8 h-8 rounded-full bg-white/95 shadow-sm border border-slate-200 text-slate-700 hover:text-rose-700 hover:bg-white cursor-pointer"
+                    aria-label="Remove photo"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </li>
+              );
+            })}
+            {previews.map((url, index) => {
+              const isCover = visiblePhotoOrder++ === 0;
+              return (
+                <li key={url} className="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 ring-2 ring-[#1E40AF]/40">
+                  <img src={url} alt="" className="w-full h-full object-cover" />
+                  {isCover && (
+                    <span className="absolute bottom-2 left-2 rounded-md bg-[#0B1F3A]/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F3D999]">
+                      Cover
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setFiles((current) => current.filter((_, i) => i !== index))}
+                    className="absolute top-2 right-2 grid place-items-center w-8 h-8 rounded-full bg-white/95 shadow-sm border border-slate-200 text-slate-700 hover:text-rose-700 hover:bg-white cursor-pointer"
+                    aria-label="Remove new photo"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         )}
+
         {roomForPhotos - files.length > 0 && (
-          <label className="mt-4 min-h-28 border border-dashed border-[#C9CEE0] rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:border-[#1E40AF] bg-[#F7F8FC]">
-            <Upload className="w-5 h-5 text-[#1E40AF]" />
-            <span className="mt-2 text-sm font-bold">Select photos</span>
-            <span className="text-xs text-slate-500">JPG, PNG, WebP or AVIF · 8 MB each</span>
-            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="sr-only" onChange={(event) => {
-              const chosen = Array.from(event.target.files ?? []);
-              setFiles((current) => [...current, ...chosen].slice(0, roomForPhotos));
-              event.target.value = '';
-            }} />
+          <label className="mt-4 min-h-32 border-2 border-dashed border-slate-300 rounded-2xl p-5 flex flex-col items-center justify-center text-center cursor-pointer hover:border-[#1E40AF] hover:bg-[#EFF6FF]/40 transition-colors bg-slate-50/70">
+            <span className="grid place-items-center w-10 h-10 rounded-xl bg-[#EFF6FF] text-[#1E40AF]">
+              <Upload className="w-5 h-5" />
+            </span>
+            <span className="mt-2.5 text-sm font-extrabold text-slate-900">Select property photos</span>
+            <span className="mt-0.5 text-xs text-slate-500">JPG, PNG, WebP or AVIF · Up to 8 MB per image</span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              multiple
+              className="sr-only"
+              onChange={(event) => {
+                const chosen = Array.from(event.target.files ?? []);
+                setFiles((current) => [...current, ...chosen].slice(0, roomForPhotos));
+                event.target.value = '';
+              }}
+            />
           </label>
         )}
       </Card>
 
       {!editing && (
         <Card className="p-5 sm:p-6 space-y-4">
-          <h3 className="text-sm font-extrabold text-slate-900">Shown as listed by</h3>
+          <SectionHeading step={5} title="Listing attribution & publishing" />
           {isStaff && realtors.length > 0 && (
             <Field label="Assign to an approved realtor">
-              <select value={ownerUserId} onChange={(event) => setOwnerUserId(event.target.value)} className={inputClass}>
+              <select value={ownerUserId} onChange={(event) => setOwnerUserId(event.target.value)} className={`${inputClass} cursor-pointer`}>
                 <option value="">Company-owned listing</option>
-                {realtors.map((user) => <option key={user._id} value={user._id}>{user.name || user.email} {user.agencyName ? `— ${user.agencyName}` : ''}</option>)}
+                {realtors.map((user) => (
+                  <option key={user._id} value={user._id}>
+                    {user.name || user.email} {user.agencyName ? `— ${user.agencyName}` : ''}
+                  </option>
+                ))}
               </select>
             </Field>
           )}
           {realtor ? (
-            <p className="text-sm text-slate-600">{[realtor.name, realtor.agencyName].filter(Boolean).join(', ')}. The phone number {realtor.phone} is seen only by the office, which handles buyer enquiries.</p>
+            <p className="rounded-xl bg-slate-50 border border-slate-200/80 px-4 py-3 text-sm text-slate-700 leading-relaxed">
+              Listed under <strong className="text-slate-900">{[realtor.name, realtor.agencyName].filter(Boolean).join(', ')}</strong>. The phone number{' '}
+              <span className="font-mono font-semibold">{realtor.phone}</span> remains private to our office, which coordinates buyer enquiries.
+            </p>
           ) : (
-            <div className="grid sm:grid-cols-3 gap-4">
-              <Field label="Representative name"><input name="attributionName" defaultValue={me.name ?? ''} className={inputClass} /></Field>
-              <Field label="Company"><input name="attributionCompany" defaultValue={me.agencyName ?? 'Naeleseneh Properties Limited'} className={inputClass} /></Field>
-              <Field label="Contact phone (office only)"><input name="attributionPhone" defaultValue={me.phone ?? ''} className={inputClass} /></Field>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <Field label="Representative name">
+                <input name="attributionName" defaultValue={me.name ?? ''} className={inputClass} />
+              </Field>
+              <Field label="Company">
+                <input name="attributionCompany" defaultValue={me.agencyName ?? 'Naeleseneh Properties Limited'} className={inputClass} />
+              </Field>
+              <Field label="Contact phone (office only)">
+                <input name="attributionPhone" defaultValue={me.phone ?? ''} className={inputClass} />
+              </Field>
             </div>
           )}
-          <div className="border-t border-slate-100 pt-4 space-y-3">
+
+          <div className="border-t border-slate-100 pt-4 space-y-3.5">
             {isStaff && (
-              <label className="flex items-start gap-3 text-sm">
-                <input name="publishNow" type="checkbox" defaultChecked className="mt-1 accent-[#1E40AF]" />
-                <span><strong>Publish immediately</strong><span className="block text-slate-500">Otherwise the property waits in the review queue.</span></span>
+              <label className="flex items-start gap-3 text-sm cursor-pointer">
+                <input name="publishNow" type="checkbox" defaultChecked className="mt-1 w-4 h-4 accent-[#1E40AF]" />
+                <span>
+                  <strong className="text-slate-900">Publish immediately</strong>
+                  <span className="block text-xs text-slate-500">Uncheck to hold this property in the review queue before going live.</span>
+                </span>
               </label>
             )}
-            <label className="flex items-start gap-3 text-sm">
-              <input name="termsAccepted" required type="checkbox" className="mt-1 accent-[#1E40AF]" />
-              <span>I confirm that I am authorised to market this property and the supplied details are accurate.</span>
+            <label className="flex items-start gap-3 text-sm cursor-pointer">
+              <input name="termsAccepted" required type="checkbox" className="mt-1 w-4 h-4 accent-[#1E40AF]" />
+              <span className="text-slate-700">
+                I confirm that I am authorised to market this property and the supplied details are accurate.
+              </span>
             </label>
           </div>
         </Card>
       )}
 
       {notice}
-      <div className="flex flex-wrap gap-3">
-        <button disabled={pending} className="h-12 px-6 rounded-xl bg-[#1E40AF] text-white text-sm font-extrabold hover:bg-[#17358F] disabled:opacity-60 inline-flex items-center gap-2">
+
+      <div className="flex flex-wrap items-center gap-3 pt-1">
+        <button
+          type="submit"
+          disabled={pending}
+          className="min-h-12 px-6 rounded-xl bg-[#1E40AF] text-white text-sm font-extrabold hover:bg-[#17358F] disabled:opacity-60 inline-flex items-center gap-2 transition-colors cursor-pointer"
+        >
           {!editing && <Plus className="w-4 h-4" />}
-          {pending ? (files.length ? 'Uploading…' : 'Saving…') : editing ? 'Save changes' : isStaff ? 'Create listing' : 'Publish property'}
+          {pending ? (files.length ? 'Uploading photos…' : 'Saving…') : editing ? 'Save changes' : isStaff ? 'Create listing' : 'Publish property'}
         </button>
-        {onCancel && <button type="button" onClick={onCancel} className="h-12 px-5 rounded-xl border border-[#DCDFEA] bg-white text-sm font-bold text-slate-700">Cancel</button>}
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="min-h-12 px-5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:border-slate-400 transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+        )}
       </div>
     </form>
   );

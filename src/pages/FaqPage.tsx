@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
+import { PageHero } from '../components/PageHero';
 import { SAMPLE_FAQS } from '../data/sampleData';
 import type { FaqItem } from '../types/realEstate';
 
@@ -32,22 +33,17 @@ export const FaqPage: React.FC = () => {
       : SAMPLE_FAQS.filter((item) => item.topic === selectedTopic);
 
   return (
-    <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
-      <div className="max-w-2xl">
-        <p className="text-xs font-semibold tracking-wider text-[#1E40AF] uppercase">
-          Help &amp; Guidance
-        </p>
-        <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-          Frequently Asked Questions
-        </h1>
-        <p className="mt-3 text-base text-slate-600 leading-relaxed">
-          Guidance on purchasing landed properties, residential rentals, commercial leasing, inspections, and working with Naeleseneh Properties Limited.
-        </p>
-      </div>
+    <main>
+      <PageHero
+        eyebrow="Help & Guidance"
+        title="Frequently Asked Questions"
+        description="Guidance on purchasing landed properties, residential rentals, commercial leasing, inspections, and working with Naeleseneh Properties Limited."
+      />
 
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
       {/* Topic Filter */}
       <div
-        className="mt-7 flex flex-wrap gap-2"
+        className="flex flex-wrap gap-2"
         role="group"
         aria-label="Filter questions by topic"
       >
@@ -130,6 +126,7 @@ export const FaqPage: React.FC = () => {
         >
           Contact Us
         </button>
+      </div>
       </div>
     </main>
   );

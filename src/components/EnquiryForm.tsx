@@ -323,7 +323,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
           <button
             type="submit"
             disabled={sending}
-            className="w-full sm:w-auto px-6 py-3 rounded-full bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#17358F] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+            className="btn btn-primary w-full sm:w-auto disabled:opacity-60 disabled:cursor-wait"
           >
             {sending
               ? 'Sending…'

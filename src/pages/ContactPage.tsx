@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { ArrowUpRight, Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { EnquiryForm } from '../components/EnquiryForm';
+import { PageHero } from '../components/PageHero';
 import { WhatsAppEnquiryLink } from '../components/WhatsAppEnquiryLink';
 import { useAppState } from '../context/AppStateContext';
 import { useQuery } from 'convex/react';
@@ -32,26 +33,22 @@ export const ContactPage: React.FC = () => {
   const { contact } = siteConfig;
 
   return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
-      <div className="max-w-3xl mb-10">
-        <p className="text-xs font-semibold tracking-wider text-[#1E40AF] uppercase">
-          Contact Us · {siteConfig.company.legalName}
-        </p>
-        <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-          Get in Touch With Our Property Team
-        </h1>
-        <p className="mt-3 text-base text-slate-600 leading-relaxed">
-          Have a question about buying land, renting a residence, leasing commercial space, or listing your property? Send an enquiry below.
-        </p>
-      </div>
+    <main>
+      <PageHero
+        overlap
+        eyebrow={`Contact Us · ${siteConfig.company.legalName}`}
+        title="Get in Touch With Our Property Team"
+        description="Have a question about buying land, renting a residence, leasing commercial space, or listing your property? Send an enquiry below."
+      />
 
-      <section aria-label="Quick WhatsApp enquiries" className="mb-8 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-green-200 bg-green-50 p-5 sm:p-6">
+      <div className="shell pb-14 sm:pb-20">
+      <section aria-label="Quick WhatsApp enquiries" className="relative -mt-12 sm:-mt-14 mb-8 grid gap-4 sm:grid-cols-2">
+        <div className="surface p-5 sm:p-6 flex flex-col">
           <h2 className="text-lg font-bold text-slate-900">Buying, renting or arranging a viewing?</h2>
           <p className="mt-2 mb-4 text-sm text-slate-600">Talk to our office directly on WhatsApp.</p>
           <WhatsAppEnquiryLink listing={selectedProperty} details={{ propertyRef: initialRef }} className="w-full" />
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
+        <div className="surface p-5 sm:p-6 flex flex-col">
           <h2 className="text-lg font-bold text-slate-900">Want to list your properties?</h2>
           <p className="mt-2 mb-4 text-sm text-slate-600">Realtors and property owners: ask about listing access and subscription options.</p>
           <WhatsAppEnquiryLink intent="listing" className="w-full" />
@@ -72,7 +69,7 @@ export const ContactPage: React.FC = () => {
         </div>
 
         {/* Right: Configurable Official Channels & Map */}
-        <aside className="lg:col-span-5 space-y-6">
+        <aside className="lg:col-span-5 grid gap-6 md:grid-cols-2 lg:grid-cols-1 items-start">
           <div className="border border-slate-200 bg-white rounded-2xl p-6 sm:p-7 space-y-5">
             <h2 className="text-lg font-bold text-slate-900">
               Official Contact Channels
@@ -224,6 +221,7 @@ export const ContactPage: React.FC = () => {
             )}
           </div>
         </aside>
+      </div>
       </div>
     </main>
   );

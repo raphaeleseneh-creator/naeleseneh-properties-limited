@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
 import { MEDIA_ASSETS } from '../data/media';
 import { BrandLogo } from './BrandLogo';
@@ -10,7 +10,7 @@ import { useConvexAuth } from 'convex/react';
 
 export const HeroSection: React.FC = () => {
   const { isAuthenticated } = useConvexAuth();
-  const { navigate, pathname, search } = useAppState();
+  const { navigate, pathname, search, siteConfig } = useAppState();
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -33,20 +33,20 @@ export const HeroSection: React.FC = () => {
       <div className="max-w-[1440px] mx-auto px-3 pt-2.5 sm:px-5 sm:pt-4 lg:px-6 lg:pt-5">
         <section
           aria-label="Hero showcase"
-          className="relative rounded-[26px] sm:rounded-[32px] lg:rounded-[34px] overflow-hidden min-h-[510px] sm:min-h-[570px] lg:min-h-[650px] xl:min-h-[680px] bg-slate-100 flex flex-col justify-between"
+          className="relative rounded-[24px] sm:rounded-[32px] lg:rounded-[34px] overflow-hidden min-h-[560px] sm:min-h-[580px] lg:min-h-[660px] xl:min-h-[700px] bg-navy-900 flex flex-col"
         >
           {/* Full-bleed right-weighted contemporary architectural photograph */}
           <div className="absolute inset-0 z-0">
             <SmartImage
               src={MEDIA_ASSETS.heroResidence}
-              alt="Contemporary residence bathed in warm late-afternoon light with open coastal sky on the left"
+              alt="Contemporary residence lit by warm late-afternoon sun"
               priority
               sizes="(max-width: 1440px) 100vw, 1400px"
-              className="w-full h-full object-cover object-[76%_center] sm:object-[68%_center] lg:object-right"
+              className="w-full h-full object-cover object-[72%_center] sm:object-[68%_center] lg:object-right"
             />
-            {/* Soft local contrast scrim behind left-aligned copy and mobile upper region */}
+            {/* Navy shade keeps the white wording readable over the photo */}
             <div
-              className="absolute inset-0 bg-gradient-to-b from-white/95 via-white/72 to-white/10 sm:bg-gradient-to-r sm:from-white/88 sm:via-white/48 sm:to-transparent"
+              className="absolute inset-0 bg-gradient-to-b from-navy-950/85 via-navy-950/70 to-navy-950/80 md:bg-gradient-to-r md:from-navy-950/92 md:via-navy-950/60 md:to-navy-950/5"
               aria-hidden="true"
             />
           </div>
@@ -55,7 +55,7 @@ export const HeroSection: React.FC = () => {
           <div className="hidden lg:block relative z-20 w-full">
             {/* Subtle recessed frosted channel behind center navigation */}
             <div
-              className="absolute top-0 left-28 right-28 h-[62px] bg-[#EEF2F7]/78 backdrop-blur-md border-b border-white/50 pointer-events-none"
+              className="absolute top-0 left-28 right-28 h-[62px] bg-white/92 backdrop-blur-md pointer-events-none"
               aria-hidden="true"
             />
 
@@ -103,7 +103,7 @@ export const HeroSection: React.FC = () => {
                       href={item.href}
                       onClick={(e) => handleNavClick(e, item.href)}
                       aria-current={active ? 'page' : undefined}
-                      className={`text-sm font-medium whitespace-nowrap shrink-0 py-1 transition-colors border-b-2 ${
+                      className={`inline-flex min-h-11 items-center text-sm font-medium whitespace-nowrap shrink-0 transition-colors border-b-2 ${
                         active
                           ? 'text-[#1E40AF] font-semibold border-[#1E40AF]'
                           : 'text-slate-900 border-transparent hover:text-[#1E40AF] hover:border-[#1E40AF]/50'
@@ -120,7 +120,7 @@ export const HeroSection: React.FC = () => {
                 <a
                   href="/account"
                   onClick={(e) => handleNavClick(e, '/account')}
-                  className="whitespace-nowrap text-sm font-semibold text-slate-700 hover:text-[#1E40AF]"
+                  className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-semibold text-slate-700 hover:text-[#1E40AF]"
                 >
                   {isAuthenticated ? 'My account' : 'Sign in'}
                 </a>
@@ -158,35 +158,41 @@ export const HeroSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Hero left-aligned editorial headline & primary CTA */}
-          <div className="relative z-10 flex-1 flex items-start lg:items-center px-5 pt-8 pb-12 sm:px-10 sm:pt-12 lg:px-16 lg:pt-4 lg:pb-14">
-            <div className="max-w-xl" id="main-content" tabIndex={-1}>
-              <div className="flex items-center gap-3 text-xs font-semibold tracking-[0.16em] text-slate-600 uppercase mb-4">
-                <span>Philo Eseneh &amp; Co</span>
-                <span className="h-px w-12 bg-slate-400/80" aria-hidden="true" />
-              </div>
-
-              <h1 className="text-[clamp(1.85rem,4.3vw,3.9rem)] font-extrabold tracking-[-0.03em] leading-[1.08] text-balance">
-                <span className="block text-slate-950">Find a Property</span>
-                <span className="block text-[#1E40AF]">That Fits Your Plans.</span>
-              </h1>
-
-              <p className="mt-4 sm:mt-5 text-base sm:text-lg text-slate-700 max-w-md leading-relaxed font-medium">
-                Explore land and properties for sale, rent, and lease.
+          {/* Headline and the two things visitors come to do */}
+          <div className="relative z-10 flex-1 flex items-center px-5 pt-10 pb-24 sm:px-10 sm:pb-32 lg:px-16 lg:pt-6 lg:pb-36 text-white">
+            <div className="max-w-2xl" id="main-content" tabIndex={-1}>
+              <p className="flex items-center gap-3 text-xs font-bold tracking-[0.16em] text-blue-200 uppercase">
+                <span className="h-px w-8 bg-blue-300" aria-hidden="true" />
+                <span>{siteConfig.company.tradingName}</span>
               </p>
 
-              <div className="mt-7 sm:mt-8">
-                <a
-                  href="/properties"
-                  onClick={(e) => handleNavClick(e, '/properties')}
-                  className="inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-[#1E40AF] text-white text-sm sm:text-base font-semibold hover:bg-[#17358F] transition-colors group shadow-sm whitespace-nowrap"
-                >
+              <h1 className="mt-4 text-[clamp(2.25rem,1.2rem+4.2vw,4.25rem)] font-extrabold tracking-[-0.03em] leading-[1.05]">
+                <span className="block">Find a Property</span>
+                <span className="block text-blue-300 text-balance">That Fits Your Plans.</span>
+              </h1>
+
+              <p className="mt-4 sm:mt-5 text-base sm:text-lg text-blue-50 max-w-lg leading-relaxed">
+                Land, homes and commercial space for sale, rent and lease.
+              </p>
+
+              <div className="mt-7 flex flex-col sm:flex-row gap-3">
+                <a href="/properties" onClick={(e) => handleNavClick(e, '/properties')} className="btn btn-light">
                   <span>Explore Properties</span>
-                  <span className="w-9 h-9 rounded-full bg-white text-[#1E40AF] inline-flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                  </span>
+                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+                <a href="/subscriptions" onClick={(e) => handleNavClick(e, '/subscriptions')} className="btn btn-outline-light">
+                  List your property
                 </a>
               </div>
+
+              <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-blue-100">
+                {[siteConfig.company.rcNumber, 'Office in Ikota, Lagos', 'WhatsApp enquiries'].map((fact) => (
+                  <li key={fact} className="flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-blue-300 shrink-0" aria-hidden="true" />
+                    <span>{fact}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
