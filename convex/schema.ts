@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { rentTables } from './rentModel';
 
 export const moderationStatus = v.union(
   v.literal("pending_review"),
@@ -43,6 +44,7 @@ export const enquiryStatusValidator = v.union(
 );
 
 export default defineSchema({
+  ...rentTables,
   // App profile and authorization state. Convex Auth credentials, sessions,
   // verified-email challenges and password data live in isolated components.
   users: defineTable({

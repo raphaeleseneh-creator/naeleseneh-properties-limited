@@ -9,6 +9,7 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as crons from "../crons.js";
 import type * as enquiries from "../enquiries.js";
 import type * as http from "../http.js";
 import type * as lib from "../lib.js";
@@ -17,6 +18,13 @@ import type * as mailer from "../mailer.js";
 import type * as mailerNode from "../mailerNode.js";
 import type * as notify from "../notify.js";
 import type * as notifyData from "../notifyData.js";
+import type * as rent from "../rent.js";
+import type * as rentIntegrations from "../rentIntegrations.js";
+import type * as rentJobs from "../rentJobs.js";
+import type * as rentModel from "../rentModel.js";
+import type * as rentProviders from "../rentProviders.js";
+import type * as rentRules from "../rentRules.js";
+import type * as rentSync from "../rentSync.js";
 import type * as roles from "../roles.js";
 import type * as users from "../users.js";
 
@@ -28,6 +36,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  crons: typeof crons;
   enquiries: typeof enquiries;
   http: typeof http;
   lib: typeof lib;
@@ -36,6 +45,13 @@ declare const fullApi: ApiFromModules<{
   mailerNode: typeof mailerNode;
   notify: typeof notify;
   notifyData: typeof notifyData;
+  rent: typeof rent;
+  rentIntegrations: typeof rentIntegrations;
+  rentJobs: typeof rentJobs;
+  rentModel: typeof rentModel;
+  rentProviders: typeof rentProviders;
+  rentRules: typeof rentRules;
+  rentSync: typeof rentSync;
   roles: typeof roles;
   users: typeof users;
 }>;

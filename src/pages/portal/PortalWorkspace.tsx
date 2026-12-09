@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Bell,
@@ -27,12 +27,16 @@ import { PeopleView } from './PeopleView';
 import { PropertiesView } from './PropertiesView';
 import { Avatar, Card, Pill, type Me, type PortalView } from './shared';
 
-const views: PortalView[] = ['overview', 'properties', 'enquiries', 'add', 'people', 'settings'];
+const RentWorkspace = lazy(() => import('./rent/RentWorkspace'));
+const views: PortalView[] = ['overview', 'properties', 'enquiries', 'add', 'people', 'settings', 'rent'];
 
-function initialView(): PortalView {
+// Opening an address for a page the account may not use lands on the overview instead.
+const staffOnlyViews: PortalView[] = ['enquiries', 'people', 'rent'];
+
+function initialView(isStaff: boolean): PortalView {
   if (typeof window === 'undefined') return 'overview';
   const hash = window.location.hash.replace('#', '') as PortalView;
-  return views.includes(hash) ? hash : 'overview';
+  return views.includes(hash) && (isStaff || !staffOnlyViews.includes(hash)) ? hash : 'overview';
 }
 
 interface NavItem {
@@ -46,7 +50,7 @@ interface NavItem {
 export function PortalWorkspace({ me }: { me: Me }) {
   const isStaff = me.role === 'staff';
   const { signOut } = useAuthActions();
-  const [view, setViewState] = useState<PortalView>(initialView);
+  const [view, setViewState] = useState<PortalView>(() => initialView(isStaff));
   const [menuOpen, setMenuOpen] = useState(false);
   const [listingId, setListingId] = useState<string | null>(null);
   const [enquiryId, setEnquiryId] = useState<string | null>(null);
@@ -90,13 +94,15 @@ export function PortalWorkspace({ me }: { me: Me }) {
     ...(isStaff ? [{ id: 'enquiries' as const, label: 'Enquiries', shortLabel: 'Enquiries', icon: MessagesSquare, badge: newEnquiries || undefined }] : []),
     { id: 'add', label: 'Add property', shortLabel: 'Add new', icon: PlusCircle },
     ...(isStaff ? [{ id: 'people' as const, label: peopleLabel, shortLabel: 'Access', icon: Users }] : []),
+    ...(isStaff ? [{ id: 'rent' as const, label: 'Rent Management', shortLabel: 'Rent', icon: Building2 }] : []),
   ];
 
   const mobileTabs: NavItem[] = isStaff
-    ? nav
+    ? nav.filter(item => item.id !== 'people')
     : [...nav, { id: 'settings', label: settingsLabel, shortLabel: 'Profile', icon: Settings }];
 
   const titles: Record<PortalView, string> = {
+    rent: 'Rent Management',
     overview: 'Overview',
     properties: isStaff ? 'Properties' : 'My properties',
     enquiries: 'Enquiries',
@@ -106,6 +112,7 @@ export function PortalWorkspace({ me }: { me: Me }) {
   };
 
   const subtitles: Record<PortalView, string> = {
+    rent: 'Landlords, tenancies, payments and reminders',
     overview: isStaff ? 'Administration workspace' : 'Realtor workspace',
     properties: isStaff ? 'Review, feature and manage every listing' : 'Manage your published and pending listings',
     enquiries: 'Respond to buyer messages and inspection requests',
@@ -372,6 +379,7 @@ export function PortalWorkspace({ me }: { me: Me }) {
             </div>
           )}
           {view === 'people' && isStaff && <PeopleView users={users} me={me} />}
+          {view === 'rent' && (isStaff ? <Suspense fallback={<p role="status" className="p-8">Loading rent workspace…</p>}><RentWorkspace /></Suspense> : <p role="alert" className="p-8">Rent Management is available to staff only.</p>)}
           {view === 'settings' && (
             <div className="p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto space-y-5">
               <Card className="p-5 sm:p-7">

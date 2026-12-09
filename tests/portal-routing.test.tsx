@@ -26,6 +26,7 @@ vi.mock('convex/react', () => ({
 }));
 vi.mock('@convex-dev/auth/react', () => ({ useAuthActions: () => ({ signOut: state.signOut }) }));
 vi.mock('../src/components/AuthScreen', () => ({ AuthScreen: () => <div>Sign-in form</div> }));
+vi.mock('../src/pages/portal/rent/RentWorkspace', () => ({ default: () => <div>Rent workspace screen</div> }));
 vi.mock('../src/components/BrandLogo', () => ({ BrandLogo: () => <div>Company logo</div> }));
 vi.mock('../src/context/AppStateContext', () => ({
   useAppState: () => ({ pathname: '/account', navigate: state.navigate, siteConfig: { company: { legalName: 'Naeleseneh Properties' }, contact: { phoneNumbers: [] } } }),
@@ -272,4 +273,31 @@ test('mobile viewport renders bottom quick navigation and master-detail back flo
   await act(async () => backBtn.click());
   const listPane = container.querySelectorAll('aside')[1];
   expect(listPane?.className).not.toContain('hidden');
+});
+
+test('staff open Rent Management from the dashboard navigation', async () => {
+  state.auth.isAuthenticated = true;
+  state.me = { ...owner, phone: '08000000000' };
+  window.matchMedia = ((query: string) => ({ matches: true, media: query })) as any;
+  await render();
+  const nav = Array.from(container.querySelectorAll<HTMLButtonElement>('aside[aria-label="Dashboard"] button')).find((btn) =>
+    btn.textContent?.includes('Rent Management'),
+  );
+  expect(nav).toBeDefined();
+  expect(container.textContent).not.toContain('Rent workspace screen');
+  await act(async () => nav!.click());
+  expect(window.location.hash).toBe('#rent');
+  expect(container.textContent).toContain('Rent workspace screen');
+  expect(container.textContent).toContain('Landlords, tenancies, payments and reminders');
+});
+
+test('realtors never see Rent Management, even by typing its address', async () => {
+  state.auth.isAuthenticated = true;
+  state.me = { ...owner, role: 'realtor', isDeveloper: false, phone: '08000000000', agencyName: 'Ada Homes' };
+  window.matchMedia = ((query: string) => ({ matches: true, media: query })) as any;
+  window.location.hash = '#rent';
+  await render();
+  expect(container.textContent).toContain('Realtor workspace');
+  expect(container.textContent).not.toContain('Rent Management');
+  expect(container.textContent).not.toContain('Rent workspace screen');
 });

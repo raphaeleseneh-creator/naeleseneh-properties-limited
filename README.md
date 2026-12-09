@@ -88,3 +88,10 @@ Signed-in staff and realtors land on `/staff`:
   also gets an email for each new enquiry.
 - **Access** and **Profile**: allow realtors or staff, set posting limits, and
   update your own details and password.
+- **Rent Management** (staff only): landlords, their tenants, rent due dates
+  and payments, with reminders by email and WhatsApp and an optional Google
+  Sheet import. Nothing is sent until email, WhatsApp and Google are set up;
+  until then the workspace says delivery is not configured. See
+  [docs/RENT_MANAGEMENT.md](docs/RENT_MANAGEMENT.md) for the environment
+  variables, Google Sheet, email and WhatsApp setup, and how to enable
+  scheduled reminders.

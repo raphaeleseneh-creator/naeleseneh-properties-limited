@@ -12,7 +12,7 @@ export type ModerationStatus = Listing['moderationStatus'];
 export type Availability = Listing['availability'];
 export type EnquiryStatus = Enquiry['status'];
 
-export type PortalView = 'overview' | 'properties' | 'enquiries' | 'add' | 'people' | 'settings';
+export type PortalView = 'overview' | 'properties' | 'enquiries' | 'add' | 'people' | 'settings' | 'rent';
 
 export const availabilityOptions: Availability[] = ['Available', 'Under Offer', 'Sold', 'Rented', 'Leased'];
 
