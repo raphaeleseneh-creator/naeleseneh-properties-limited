@@ -6,10 +6,10 @@ import { BrandLogo } from './BrandLogo';
 import { PRIMARY_NAV_ITEMS } from './NavLinks';
 import { SiteHeader } from './SiteHeader';
 import { SmartImage } from './SmartImage';
-import { useConvexAuth } from 'convex/react';
+import { useAccountLabel } from '../hooks/useAccountLabel';
 
 export const HeroSection: React.FC = () => {
-  const { isAuthenticated } = useConvexAuth();
+  const { isAuthenticated, accountLabel, accountTitle } = useAccountLabel();
   const { navigate, pathname, search, siteConfig } = useAppState();
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -120,9 +120,11 @@ export const HeroSection: React.FC = () => {
                 <a
                   href="/account"
                   onClick={(e) => handleNavClick(e, '/account')}
+                  title={isAuthenticated ? accountTitle : undefined}
+                  aria-label={isAuthenticated ? accountTitle : 'Sign in'}
                   className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-semibold text-slate-700 hover:text-[#1E40AF]"
                 >
-                  {isAuthenticated ? 'My account' : 'Sign in'}
+                  <span className="max-w-28 xl:max-w-44 truncate">{isAuthenticated ? accountLabel : 'Sign in'}</span>
                 </a>
                 <a
                   href="/contact"

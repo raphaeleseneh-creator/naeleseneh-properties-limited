@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
-import { useConvexAuth } from 'convex/react';
+import { useAccountLabel } from '../hooks/useAccountLabel';
 import { useAppState } from '../context/AppStateContext';
 import { BrandLogo } from './BrandLogo';
 import { PRIMARY_NAV_ITEMS, SECONDARY_NAV_ITEMS } from './NavLinks';
@@ -12,7 +12,7 @@ interface SiteHeaderProps {
 export const SiteHeader: React.FC<SiteHeaderProps> = ({ variant = 'standard' }) => {
   const { pathname, search, navigate } = useAppState();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { isAuthenticated } = useConvexAuth();
+  const { isAuthenticated, accountLabel, accountTitle } = useAccountLabel();
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -95,9 +95,11 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ variant = 'standard' }) 
               <a
                 href="/account"
                 onClick={(e) => handleLinkClick(e, '/account')}
+                title={isAuthenticated ? accountTitle : undefined}
+                aria-label={isAuthenticated ? accountTitle : 'Sign in'}
                 className="hidden lg:inline-flex min-h-11 items-center whitespace-nowrap text-sm font-semibold text-slate-700 hover:text-[#1E40AF]"
               >
-                {isAuthenticated ? 'My account' : 'Sign in'}
+                <span className="max-w-28 xl:max-w-44 truncate">{isAuthenticated ? accountLabel : 'Sign in'}</span>
               </a>
             )}
             {variant === 'standard' && (
@@ -168,9 +170,11 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ variant = 'standard' }) 
             <a
               href="/account"
               onClick={(e) => handleLinkClick(e, '/account')}
-              className="block px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#1E40AF]"
+              title={isAuthenticated ? accountTitle : undefined}
+              aria-label={isAuthenticated ? accountTitle : 'Sign in or create account'}
+              className="block min-w-0 break-words px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#1E40AF]"
             >
-              {isAuthenticated ? 'My account' : 'Sign in or create account'}
+              {isAuthenticated ? accountLabel : 'Sign in or create account'}
             </a>
             <div className="pt-2 sm:hidden">
               <a
